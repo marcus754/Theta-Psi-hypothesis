@@ -1,0 +1,44 @@
+{
+  "candidates": {
+    "current_open_chain": {
+      "field_dimensions": {"Theta": [0, 0, 0], "Psi": [0, 0, 0]},
+      "dimensionful_scales": {},
+      "action_scale_combinations": [],
+      "dimensionless_fixing_relation": null,
+      "reduction_preserves_scale": false,
+      "q0": null,
+      "q0_source_status": "unknown",
+      "phase_rule_status": "missing",
+      "event_rule_status": "missing",
+      "observed_hbar_identification": "missing"
+    },
+    "conditional_chain": {
+      "field_dimensions": {"Theta": [0, 0, 0], "Psi": [0, 0, 0]},
+      "dimensionful_scales": {"M_star": [1, 0, 0], "L_star": [0, 1, 0], "T_star": [0, 0, 1]},
+      "action_scale_combinations": [{"M_star": 1, "L_star": 2, "T_star": -1}],
+      "dimensionless_fixing_relation": "q0/(M_star*L_star^2/T_star)=constant",
+      "reduction_preserves_scale": true,
+      "q0": 2.0,
+      "q0_source_status": "derived",
+      "action_increments": [2.0, 4.0],
+      "phase_rule_status": "derived",
+      "amplitudes": [1.0, 1.0],
+      "event_rule_status": "derived",
+      "observed_hbar_identification": "missing"
+    },
+    "hypothetical_identified": {
+      "field_dimensions": {"Theta": [0, 0, 0], "Psi": [0, 0, 0]},
+      "dimensionful_scales": {"M_star": [1, 0, 0], "L_star": [0, 1, 0], "T_star": [0, 0, 1]},
+      "action_scale_combinations": [{"M_star": 1, "L_star": 2, "T_star": -1}],
+      "dimensionless_fixing_relation": "q0/(M_star*L_star^2/T_star)=constant",
+      "reduction_preserves_scale": true,
+      "q0": 2.0,
+      "q0_source_status": "derived",
+      "action_increments": [2.0, 4.0],
+      "phase_rule_status": "derived",
+      "amplitudes": [1.0, 1.0],
+      "event_rule_status": "derived",
+      "observed_hbar_identification": "derived"
+    }
+  }
+}

@@ -37,4 +37,5 @@ def test_scaled_family_remains_diagnostic_only():
 
 def test_f_v1_is_representative_not_derived_canon():
     d = refractive_function_derivation_status()
-    assert "F_v1" in d["not_derived_function_choice"]
+    assert "F_v1" in d["legacy_function_choice"]
+    assert d["current_action_contains_term"] == 0

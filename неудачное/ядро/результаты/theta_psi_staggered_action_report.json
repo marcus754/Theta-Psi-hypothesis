@@ -1,0 +1,41 @@
+{
+  "8": {
+    "sites": 8,
+    "legendre_value": 618.0996460802178,
+    "primary_lapse_constraints": 8,
+    "primary_shift_constraints": 8,
+    "placement": "поля и lapse на узлах; градиенты и shift на рёбрах",
+    "status": "staggered_action_constructed",
+    "limitations": [
+      "импульсы получены численной вариацией",
+      "полевая алгебра связей ещё требует отдельного вывода",
+      "периодическое кольцо"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "legendre_value": 1070.1623117993017,
+    "primary_lapse_constraints": 16,
+    "primary_shift_constraints": 16,
+    "placement": "поля и lapse на узлах; градиенты и shift на рёбрах",
+    "status": "staggered_action_constructed",
+    "limitations": [
+      "импульсы получены численной вариацией",
+      "полевая алгебра связей ещё требует отдельного вывода",
+      "периодическое кольцо"
+    ]
+  },
+  "32": {
+    "sites": 32,
+    "legendre_value": 1240.101151363756,
+    "primary_lapse_constraints": 32,
+    "primary_shift_constraints": 32,
+    "placement": "поля и lapse на узлах; градиенты и shift на рёбрах",
+    "status": "staggered_action_constructed",
+    "limitations": [
+      "импульсы получены численной вариацией",
+      "полевая алгебра связей ещё требует отдельного вывода",
+      "периодическое кольцо"
+    ]
+  }
+}

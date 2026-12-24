@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Symbolic + numeric scaffold for scalar perturbations (ADM route).
+Исторический символьный каркас скалярных возмущений прежней модели.
 
 Goal: construct effective quadratic action for q = (δθ, δR, δφ) after
 eliminating non-dynamical ADM variables (lapse δN and scalar shift potential B).
@@ -31,6 +31,8 @@ Important defaults:
   previous behavior is preserved exactly.
 - Couplings are exposed so they can be tuned in studies; suggested usage is to
   set them ∝ γ (so the ΛCDM/γ→0 limit smoothly recovers the canonical form).
+
+Действующие линейные моды определяются в theory.unified_action.
 """
 
 from __future__ import annotations
@@ -113,6 +115,10 @@ def mass_matrix_sym(
     *,
     Q: float | sp.Expr = 0.0,
     mtheta2: float | sp.Expr | None = None,
+    mchi2: float | sp.Expr = 0.0,
+    g_chi_psi: float | sp.Expr = 0.0,
+    lambda_R: float | sp.Expr = 0.0,
+    theta0: float | sp.Expr = 1.0,
 ):
     """
     Mass matrix M for (δθ, δR, δφ) in the minimal sigma-model (EH + scalars).
@@ -122,14 +128,23 @@ def mass_matrix_sym(
       ∂^2 V_eff/∂R^2 = V0 + 3 Q^2/(a^6 R^4).
     We set Mθθ = 0 by default (no explicit V(θ)), Mφφ = 0 (shift symmetry).
     """
-    Mth = sp.Integer(0) if mtheta2 is None else sp.sympify(mtheta2)
+    theta_s = sp.sympify(theta)
+    R_s = sp.sympify(R)
+    chi_s = sp.sqrt(3) * sp.log(theta_s / sp.sympify(theta0))
+    mchi_s = sp.sympify(mchi2)
+    g_s = sp.sympify(g_chi_psi)
+    lamR_s = sp.sympify(lambda_R)
+    u_chi = mchi_s * chi_s + g_s * R_s**2
+    Mth = (sp.sympify(mtheta2) if mtheta2 is not None
+           else (3 * mchi_s - sp.sqrt(3) * u_chi) / theta_s**2)
     V0_s = sp.sympify(V0)
     Q_s = sp.sympify(Q)
     a_s = sp.sympify(a)
-    R_s = sp.sympify(R)
     MRR = V0_s + sp.Integer(3) * (Q_s * Q_s) / (a_s ** 6 * R_s ** 4)
+    MRR += 2 * g_s * chi_s + 3 * lamR_s * R_s**2
+    Mtr = 2 * sp.sqrt(3) * g_s * R_s / theta_s
     Mpp = sp.Integer(0)
-    return sp.Matrix([[Mth, 0, 0], [0, MRR, 0], [0, 0, Mpp]])
+    return sp.Matrix([[Mth, Mtr, 0], [Mtr, MRR, 0], [0, 0, Mpp]])
 
 
 def _to_tuple_matrix(M: sp.Matrix) -> Tuple[Tuple[float, ...], ...]:
@@ -153,7 +168,7 @@ def kinetic_matrix(
     epsK_R_phi: float = 0.0,
 ) -> Tuple[Tuple[float, ...], ...]:
     if theta == 0.0:
-        raise ValueError("theta=0 is singular; use x-variable to avoid exact zero.")
+        raise ValueError("theta=0 is singular; use the positive logarithmic coordinate χ.")
     Msym = kinetic_matrix_sym(theta, R, gamma,
                               epsK_theta_R=epsK_theta_R, epsK_theta_phi=epsK_theta_phi, epsK_R_phi=epsK_R_phi)
     return _to_tuple_matrix(Msym)
@@ -208,8 +223,14 @@ def mass_matrix(
     V0: float,
     *,
     mtheta2: float | None = None,
+    mchi2: float = 1.0,
+    g_chi_psi: float = 0.1,
+    lambda_R: float = 1.0,
+    theta0: float = 1.0,
 ) -> Tuple[Tuple[float, ...], ...]:
-    Msym = mass_matrix_sym(theta, R, a, k, gamma, V0, Q=Q, mtheta2=mtheta2)
+    Msym = mass_matrix_sym(theta, R, a, k, gamma, V0, Q=Q, mtheta2=mtheta2,
+                           mchi2=mchi2, g_chi_psi=g_chi_psi,
+                           lambda_R=lambda_R, theta0=theta0)
     return _to_tuple_matrix(Msym)
 
 

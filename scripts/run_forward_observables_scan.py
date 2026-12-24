@@ -119,7 +119,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 refractive_j_star=args.refractive_j_star,
                 kappa_refr=args.kappa_refr,
             )
-            cm = solve_compact_star_profile(p)
+            try:
+                cm = solve_compact_star_profile(p)
+            except (ValueError, OverflowError, ZeroDivisionError):
+                # The logarithmic stationary branch is allowed to fail as a
+                # rejected scan point, not as a crash of the whole grid.
+                rows.append({
+                    "theta_c": tc, "m2": m2, "lam": args.lam,
+                    "psi_grad_weight": args.psi_grad_weight,
+                    "theta_psi_coupling": args.theta_psi_coupling,
+                    "refractive_strength": args.refractive_strength,
+                    "refractive_j_star": args.refractive_j_star,
+                    "kappa_refr": args.kappa_refr,
+                    "z_surface": float("inf"), "delay_proxy": float("inf"),
+                    "ring_m87_uas": float("inf"), "ring_sgra_uas": float("inf"),
+                    "chi2_forward": float("inf"),
+                })
+                continue
             met = {
                 "z_surface": float(cm["z_surface"]),
                 "delay_proxy": float(cm["delay_proxy"]),

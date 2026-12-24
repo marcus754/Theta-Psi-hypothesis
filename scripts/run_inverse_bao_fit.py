@@ -112,7 +112,10 @@ def _lcdm_bao_predictions(
     zmax = max(max(cc.z), max(sn.z), max(bao.z))
     nint = 1200
     zs = [zmax * i / nint for i in range(nint + 1)]
-    Es = [math.sqrt(max(float(omegas.Omega_r) * (1.0 + z) ** 4 + float(omega_m) * (1.0 + z) ** 3 + float(omegas.Omega_L), 1e-18)) for z in zs]
+    # External flat-LCDM comparator only; this is not part of the Theta–Psi
+    # physical background.  Its vacuum fraction is inferred for the baseline.
+    omega_l = max(0.0, 1.0 - float(omega_m) - float(omegas.Omega_r))
+    Es = [math.sqrt(max(float(omegas.Omega_r) * (1.0 + z) ** 4 + float(omega_m) * (1.0 + z) ** 3 + omega_l, 1e-18)) for z in zs]
     invE = [1.0 / max(float(e), 1e-18) for e in Es]
     dc = [0.0] * len(zs)
     s = 0.0
@@ -143,7 +146,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     cc = load_cc_dimless(args.cc)
     sn = load_sn_dimless(args.sn)
     alpha = 299792.458 / (float(args.bao_h0_km_s_mpc) * float(args.bao_rd_mpc))
-    omegas = Omegas(H0=1.0, Omega_r=8.4e-5, Omega_b=0.049, Omega_c=0.251, Omega_L=0.7)
+    omegas = Omegas(H0=1.0, Omega_r=8.4e-5, Omega_b=0.049)
 
     theta_pred, theta_E = _theta_bao_predictions(
         gamma=float(h2h["theta_psi"]["gamma"]),

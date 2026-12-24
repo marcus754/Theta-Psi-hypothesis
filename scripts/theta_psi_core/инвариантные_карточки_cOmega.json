@@ -1,0 +1,18 @@
+{
+  "candidates": {
+    "same_invariants": {
+      "exponents": {"I_psi": 1.0, "I_theta_trace": -1.0, "I_theta_det_root": 0.0},
+      "sectors": [
+        {"name": "theta", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]},
+        {"name": "psi", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]}
+      ]
+    },
+    "different_invariants": {
+      "exponents": {"I_psi": 1.0, "I_theta_trace": -1.0, "I_theta_det_root": 0.0},
+      "sectors": [
+        {"name": "theta", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]},
+        {"name": "psi", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [2.0, 0.0]}
+      ]
+    }
+  }
+}

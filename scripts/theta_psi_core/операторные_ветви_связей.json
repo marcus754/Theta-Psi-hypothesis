@@ -1,0 +1,19 @@
+{
+  "branches": [
+    {
+      "name": "global_clock_operator_branch",
+      "velocity_coefficients": [1.0, 0.0],
+      "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "name": "regular_local_clock_operator_branch",
+      "velocity_coefficients": [1.0, 1.0],
+      "hamiltonian_diagonal": [1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "name": "degenerate_clock_operator_branch",
+      "velocity_coefficients": [1.0, 0.0],
+      "hamiltonian_diagonal": [1.0, 2.0, 1.0, 0.0]
+    }
+  ]
+}

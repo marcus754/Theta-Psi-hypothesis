@@ -404,6 +404,10 @@ def dispersion_eigs_adm(
     include_sigma: bool = False,
     csigma2: float = 1.0,
     msigma2: float = 0.0,
+    mchi2: float = 1.0,
+    g_chi_psi: float = 0.1,
+    lambda_R: float = 1.0,
+    theta0: float = 1.0,
 ):
     # Interpret elim flag: None → no elimination; dict → explicit couplings; 'sigma_strict' → strict σ-model
     prepared = False
@@ -462,7 +466,9 @@ def dispersion_eigs_adm(
                 raise ValueError("gravM=True requires H, theta_dot, R_dot, Hdot")
             M = mass_matrix_sigma_total(theta, R, a, gamma=gamma, Q=Q, V0=V0, H=H, theta_dot=theta_dot, R_dot=R_dot, Hdot=Hdot)
         else:
-            M = mass_matrix(theta, R, a, k, gamma, Q, V0)
+            M = mass_matrix(theta, R, a, k, gamma, Q, V0,
+                            mchi2=mchi2, g_chi_psi=g_chi_psi,
+                            lambda_R=lambda_R, theta0=theta0)
         Kd = _to_ndarray(K)
         block = _to_ndarray(G) * ((k * k) / (a * a) if a != 0.0 else 0.0) + _to_ndarray(M)
     elif elim_kwargs is not None:
@@ -533,6 +539,10 @@ def stability_finite_k_adm(
     include_sigma: bool = False,
     csigma2: float = 1.0,
     msigma2: float = 0.0,
+    mchi2: float = 1.0,
+    g_chi_psi: float = 0.1,
+    lambda_R: float = 1.0,
+    theta0: float = 1.0,
 ):
     # Interpret elim flag: None → no elimination; True/'default' → default couplings
     if elim is True or (isinstance(elim, str) and str(elim).lower() == 'default'):
@@ -582,6 +592,8 @@ def stability_finite_k_adm(
             theta_dot=theta_dot,
             R_dot=R_dot,
             Hdot=Hdot,
+            mchi2=mchi2, g_chi_psi=g_chi_psi,
+            lambda_R=lambda_R, theta0=theta0,
             include_sigma=include_sigma,
             csigma2=csigma2,
             msigma2=msigma2,

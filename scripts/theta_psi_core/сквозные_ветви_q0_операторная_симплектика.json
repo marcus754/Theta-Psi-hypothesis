@@ -1,0 +1,38 @@
+{
+  "branches": [
+    {
+      "name": "operator_derived_common_q0",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "symplectic_operator_coefficients": [2.0, 2.0]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "symplectic_operator_coefficients": [2.0, 2.0]
+        }
+      ]
+    },
+    {
+      "name": "operator_derived_different_q0",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "symplectic_operator_coefficients": [1.0, 1.0]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "symplectic_operator_coefficients": [2.0, 2.0]
+        }
+      ]
+    }
+  ]
+}

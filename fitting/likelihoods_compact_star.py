@@ -63,7 +63,7 @@ def loglike_compact_star(metrics: Dict[str, float], targets: CompactStarTargets)
 
 def default_compact_star_targets(
     *,
-    theta_c: float = 1.5,
+    theta_c: float = 0.5,
     m2: float = 1.0,
     lam: float = 0.1,
     r_max: float = 20.0,

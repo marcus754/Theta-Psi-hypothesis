@@ -361,7 +361,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sf_test = load_forward_event_catalog_json(events_paths["test"]["path"])
     c_km_s = 299792.458
     alpha = c_km_s / (70.0 * 147.09)
-    omegas = Omegas(H0=1.0, Omega_r=float(args.omega_r), Omega_b=float(args.omega_b), Omega_c=float(args.omega_c), Omega_L=float(args.omega_l))
+    omegas = Omegas(H0=1.0, Omega_r=float(args.omega_r), Omega_b=float(args.omega_b))
 
     chi2_theta_test, theta_parts_test = _theta_total_chi2(
         float(theta_train["gamma"]),

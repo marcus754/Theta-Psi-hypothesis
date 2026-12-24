@@ -1,0 +1,18 @@
+{
+  "candidates": {
+    "mixed_gradient_cell": {
+      "M": 2.0,
+      "Z": 1.0,
+      "lambda": 4.0,
+      "v": 1.0,
+      "m_s": 1.0,
+      "g": 0.2,
+      "a": 1.0,
+      "N": 1.0,
+      "beta": 0.1,
+      "grad_a": 0.2,
+      "grad_R": 0.3,
+      "grad_s": 0.1
+    }
+  }
+}

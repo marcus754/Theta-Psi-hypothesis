@@ -193,7 +193,7 @@ def logposterior_combined(
     compact_theta_scale: float = 1.0,
     compact_weight: float = 1.0,
     compact_star: CompactStarTargets | None = None,
-    compact_star_theta_c: float = 1.5,
+    compact_star_theta_c: float = 0.5,
     compact_star_m2: float = 1.0,
     compact_star_lam: float = 0.1,
     compact_star_r_max: float = 20.0,
@@ -219,7 +219,7 @@ def logposterior_combined(
     forward_k_ring_m87: float = 3.0,
     forward_k_ring_sgra: float = 3.6,
     forward_k_echo_delay: float = 1.0,
-    forward_ref_theta_c: float = 1.5,
+    forward_ref_theta_c: float = 0.5,
     forward_ref_m2: float = 1.0,
     forward_ref_lam: float = 0.1,
     forward_ring_barrier_r_code: float = 3.0,
@@ -297,12 +297,20 @@ def logposterior_combined(
             refractive_j_star=compact_star_refractive_j_star,
             kappa_refr=compact_star_kappa_refr,
         )
-        csprof = solve_compact_star_profile(cp)
-        csmet = {
-            "z_surface": float(csprof["z_surface"]),
-            "delay_proxy": float(csprof["delay_proxy"]),
-            "n_peak": float(csprof["n_peak"]),
-        }
+        try:
+            csprof = solve_compact_star_profile(cp)
+            csmet = {
+                "z_surface": float(csprof["z_surface"]),
+                "delay_proxy": float(csprof["delay_proxy"]),
+                "n_peak": float(csprof["n_peak"]),
+            }
+        except (ValueError, OverflowError, ZeroDivisionError):
+            # A branch leaving the finite logarithmic domain is rejected by a
+            # finite diagnostic penalty; it must not abort a parameter scan.
+            penalty = 1.0e6 + abs(float(ctheta)) + abs(float(cm2)) + abs(float(clam))
+            csprof = None
+            csmet = {"z_surface": penalty, "delay_proxy": penalty,
+                     "n_peak": penalty}
     if compact_star is not None and csmet is not None:
         total += compact_star_weight * loglike_compact_star(csmet, compact_star)
     if forward is not None and csmet is not None and csprof is not None:
@@ -387,7 +395,7 @@ def loglikes_components(
     compact_theta_scale: float = 1.0,
     compact_weight: float = 1.0,
     compact_star: CompactStarTargets | None = None,
-    compact_star_theta_c: float = 1.5,
+    compact_star_theta_c: float = 0.5,
     compact_star_m2: float = 1.0,
     compact_star_lam: float = 0.1,
     compact_star_r_max: float = 20.0,
@@ -413,7 +421,7 @@ def loglikes_components(
     forward_k_ring_m87: float = 3.0,
     forward_k_ring_sgra: float = 3.6,
     forward_k_echo_delay: float = 1.0,
-    forward_ref_theta_c: float = 1.5,
+    forward_ref_theta_c: float = 0.5,
     forward_ref_m2: float = 1.0,
     forward_ref_lam: float = 0.1,
     forward_ring_barrier_r_code: float = 3.0,
@@ -488,12 +496,18 @@ def loglikes_components(
             refractive_j_star=compact_star_refractive_j_star,
             kappa_refr=compact_star_kappa_refr,
         )
-        csprof = solve_compact_star_profile(cp)
-        csmet = {
-            "z_surface": float(csprof["z_surface"]),
-            "delay_proxy": float(csprof["delay_proxy"]),
-            "n_peak": float(csprof["n_peak"]),
-        }
+        try:
+            csprof = solve_compact_star_profile(cp)
+            csmet = {
+                "z_surface": float(csprof["z_surface"]),
+                "delay_proxy": float(csprof["delay_proxy"]),
+                "n_peak": float(csprof["n_peak"]),
+            }
+        except (ValueError, OverflowError, ZeroDivisionError):
+            penalty = 1.0e6 + abs(float(ctheta)) + abs(float(cm2)) + abs(float(clam))
+            csprof = None
+            csmet = {"z_surface": penalty, "delay_proxy": penalty,
+                     "n_peak": penalty}
     if compact_star is not None and csmet is not None:
         comps["compact_star"] = compact_star_weight * loglike_compact_star(csmet, compact_star)
     if forward is not None and csmet is not None and csprof is not None:
@@ -671,7 +685,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--compact_weight", type=float, default=1.0, help="Weight for compact likelihood")
     p.add_argument("--use_compact_star", action="store_true", help="Include stationary compact-star component in loglike")
     p.add_argument("--compact_star_targets_json", type=str, default=None, help="Path to compact-star targets JSON")
-    p.add_argument("--compact_star_theta_c", type=float, default=1.5)
+    p.add_argument("--compact_star_theta_c", type=float, default=0.5)
     p.add_argument("--compact_star_m2", type=float, default=1.0)
     p.add_argument("--compact_star_lam", type=float, default=0.1)
     p.add_argument("--compact_star_link_model", action="store_true", help="Link compact-star profile params to sampled (gamma,V0,Q)")
@@ -702,7 +716,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--forward_k_ring_m87", type=float, default=3.0)
     p.add_argument("--forward_k_ring_sgra", type=float, default=3.6)
     p.add_argument("--forward_k_echo_delay", type=float, default=1.0)
-    p.add_argument("--forward_ref_theta_c", type=float, default=1.5)
+    p.add_argument("--forward_ref_theta_c", type=float, default=0.5)
     p.add_argument("--forward_ref_m2", type=float, default=1.0)
     p.add_argument("--forward_ref_lam", type=float, default=0.1)
     p.add_argument("--forward_ring_barrier_r_code", type=float, default=3.0)
@@ -1034,6 +1048,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             lines.append(f"- H0: {args.H0_km_s_Mpc} km/s/Mpc → dimless {om.H0:.3e}\n")
         else:
             lines.append(f"- H0 (dimless): {om.H0:.3e}\n")
+        lines.append(f"- Background Omegas: Or={om.Omega_r:.8g}, Ob={om.Omega_b:.8g}\n")
         lines.append(f"- Accept rate: {acc_rate:.2f}\n")
         lines.append(f"- bridge_forward_calibration_rounds: {int(args.bridge_forward_calibration_rounds)}\n")
         lines.append(f"- bridge_forward_calibration_reg: {float(args.bridge_forward_calibration_reg):.6g}\n")

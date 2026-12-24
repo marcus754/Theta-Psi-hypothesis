@@ -1,0 +1,58 @@
+{
+  "4": {
+    "sites": 4,
+    "weight": 0.75,
+    "kinetic_rank": 12,
+    "kinetic_dimension": 12,
+    "legendre_residual": 0.0,
+    "regular": true,
+    "status": "weighted_staggered_action_regular",
+    "limitations": [
+      "периодическое кольцо",
+      "пуассоновы скобки ещё требуют отдельной проверки",
+      "вес 0,75 пока кандидатный параметр"
+    ]
+  },
+  "6": {
+    "sites": 6,
+    "weight": 0.75,
+    "kinetic_rank": 18,
+    "kinetic_dimension": 18,
+    "legendre_residual": 0.0,
+    "regular": true,
+    "status": "weighted_staggered_action_regular",
+    "limitations": [
+      "периодическое кольцо",
+      "пуассоновы скобки ещё требуют отдельной проверки",
+      "вес 0,75 пока кандидатный параметр"
+    ]
+  },
+  "8": {
+    "sites": 8,
+    "weight": 0.75,
+    "kinetic_rank": 24,
+    "kinetic_dimension": 24,
+    "legendre_residual": 0.0,
+    "regular": true,
+    "status": "weighted_staggered_action_regular",
+    "limitations": [
+      "периодическое кольцо",
+      "пуассоновы скобки ещё требуют отдельной проверки",
+      "вес 0,75 пока кандидатный параметр"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "weight": 0.75,
+    "kinetic_rank": 48,
+    "kinetic_dimension": 48,
+    "legendre_residual": 0.0,
+    "regular": true,
+    "status": "weighted_staggered_action_regular",
+    "limitations": [
+      "периодическое кольцо",
+      "пуассоновы скобки ещё требуют отдельной проверки",
+      "вес 0,75 пока кандидатный параметр"
+    ]
+  }
+}

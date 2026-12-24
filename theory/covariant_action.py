@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Canonical symbolic ledger for the covariant Θ–Ψ action.
+Исторический символьный реестр прежнего ковариантного анзаца Θ–Ψ.
 
 This module formalizes the canonical reduced action in one place and exposes
 the exact same blocks that appear in the docs and tests.
@@ -11,7 +11,7 @@ Canonical reduced action:
 
 with
     theta_eff^2 = Θ_{μν} u^μ u^ν,
-    Φ_eff = ln(theta_eff / theta_0),
+    Φ_eff = ln(theta_0 / theta_eff),
     J_refr = Φ_eff * I_grad,
     I_grad = |∇_⊥ θ|^2 + w_Ψ |∇_⊥ Ψ|^2.
 
@@ -19,8 +19,8 @@ In the full interpretation Ψ is a complex order parameter `Ψ = R e^{iφ}`.
 This ledger keeps the reduced amplitude representative and the FRW phase charge
 handled at the background level.
 
-The module keeps this in symbolic form so the downstream docs, tests and
-diagnostics stay aligned.
+Модуль сохраняется для воспроизводимости прежних проверок. Действующее
+единое действие находится в ``theory.unified_action``.
 """
 from __future__ import annotations
 
@@ -31,7 +31,9 @@ import sympy as sp
 
 t = sp.symbols("t", real=True)
 gamma, V0 = sp.symbols("gamma V0", nonnegative=True, real=True)
-m_theta2, lam_theta, lam_theta_psi = sp.symbols("m_theta2 lam_theta lam_theta_psi", real=True)
+m_chi2, g_chi_psi, lambda_R = sp.symbols(
+    "m_chi2 g_chi_psi lambda_R", real=True
+)
 Mstar4 = sp.symbols("Mstar4", positive=True, real=True)
 theta0 = sp.symbols("theta_0", positive=True, real=True)
 
@@ -46,18 +48,19 @@ def theta_eff_projection() -> Dict[str, sp.Expr]:
 
 
 def phi_eff_canonical(theta_eff: sp.Expr, theta_0: sp.Expr | None = None) -> sp.Expr:
-    """Canonical bridge scalar Φ_eff = ln(theta_eff/theta_0)."""
+    """Canonical bridge scalar on the slowing branch: Φ_eff = ln(theta_0/theta_eff)."""
     th0 = theta0 if theta_0 is None else theta_0
-    return sp.log(theta_eff / th0)
+    return sp.log(th0 / theta_eff)
 
 
 def reduced_potential(theta_eff: sp.Expr, R: sp.Expr) -> sp.Expr:
-    """Return the canonical reduced potential."""
+    """Return the canonical potential in χ = √3 ln(theta_eff/theta_0)."""
+    chi = sp.sqrt(3) * sp.log(theta_eff / theta0)
     return (
-        sp.Rational(1, 2) * m_theta2 * theta_eff**2
-        + sp.Rational(1, 4) * lam_theta * theta_eff**4
+        sp.Rational(1, 2) * m_chi2 * chi**2
+        + g_chi_psi * chi * R**2
         + sp.Rational(1, 2) * V0 * R**2
-        + sp.Rational(1, 2) * lam_theta_psi * theta_eff**2 * R**2
+        + sp.Rational(1, 4) * lambda_R * R**4
     )
 
 
@@ -113,7 +116,13 @@ def frw_reduced_lagrangian() -> Dict[str, sp.Expr]:
 
     k_theta = sp.Rational(3, 2) * (theta_dot / theta) ** 2 + sp.Rational(1, 2) * gamma**2 * theta_dot**2
     k_R = sp.Rational(1, 2) * R_dot**2
-    u_red = sp.Rational(1, 2) * V0 * R**2
+    chi = sp.sqrt(3) * sp.log(theta / theta0)
+    u_red = (
+        sp.Rational(1, 2) * m_chi2 * chi**2
+        + g_chi_psi * chi * R**2
+        + sp.Rational(1, 2) * V0 * R**2
+        + sp.Rational(1, 4) * lambda_R * R**4
+    )
     l_eff = sp.simplify(k_theta + k_R - u_red)
     return {"theta": theta, "R": R, "K_theta": k_theta, "K_R": k_R, "U_frw": u_red, "L_eff": l_eff}
 
@@ -173,18 +182,31 @@ def minisuperspace_eom_ledger() -> Dict[str, sp.Expr]:
     R_dot = sp.diff(R, t)
     R_ddot = sp.diff(R, t, 2)
 
-    e_theta = sp.simplify((sp.Integer(3) / theta**2 + gamma**2) * theta_ddot - sp.Integer(3) * theta_dot**2 / theta**3)
-    e_R = sp.simplify(R_ddot + V0 * R)
+    chi = sp.sqrt(3) * sp.log(theta / theta0)
+    u_chi = m_chi2 * chi + g_chi_psi * R**2
+    u_R = V0 * R + 2 * g_chi_psi * chi * R + lambda_R * R**3
+    e_theta = sp.simplify(
+        (sp.Integer(3) / theta**2 + gamma**2) * theta_ddot
+        - sp.Integer(3) * theta_dot**2 / theta**3
+        + sp.sqrt(3) * u_chi / theta
+    )
+    e_R = sp.simplify(R_ddot + u_R)
     rho_red = sp.simplify(
         sp.Rational(3, 2) * (theta_dot / theta) ** 2
         + sp.Rational(1, 2) * R_dot**2
+        + sp.Rational(1, 2) * m_chi2 * chi**2
+        + g_chi_psi * chi * R**2
         + sp.Rational(1, 2) * V0 * R**2
+        + sp.Rational(1, 4) * lambda_R * R**4
         + sp.Rational(1, 2) * gamma**2 * theta_dot**2
     )
     p_red = sp.simplify(
         sp.Rational(3, 2) * (theta_dot / theta) ** 2
         + sp.Rational(1, 2) * R_dot**2
+        - sp.Rational(1, 2) * m_chi2 * chi**2
+        - g_chi_psi * chi * R**2
         - sp.Rational(1, 2) * V0 * R**2
+        - sp.Rational(1, 4) * lambda_R * R**4
         + sp.Rational(1, 2) * gamma**2 * theta_dot**2
     )
     t00_red = rho_red

@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Derived microphysics ledger for the Θ–Ψ local-clock action.
+"""Исторический местный анзац прежнего эффективного слоя Θ–Ψ.
 
 This module does not introduce a new geometry.
 It records a minimal local action in a preferred slicing, where the matter
-sector sees response coefficients `Z_t` and `Z_s`, and the refractive index
-appears only through the matching rule `n² = Z_s / Z_t`.
+sector sees response coefficients `Z_t` and `Z_s`. Its characteristic speed
+obeys `c² = Z_s / Z_t`; the corresponding slowing index therefore obeys
+`n² = Z_t / Z_s`.
 
 The point of this ledger is narrow:
 
-1. keep the microscopic layer local;
+1. keep the proposed effective layer local;
 2. keep weak-field matching explicit;
-3. make the reduction to `S_cov` a reduction, not a new postulate.
+3. expose which matches to `S_cov` are imposed rather than derived.
+
+Текущее единое действие находится в theory.unified_action.
 """
 from __future__ import annotations
 
@@ -18,7 +21,16 @@ from typing import Dict
 
 import sympy as sp
 
-from theory.covariant_action import canonical_action_ledger, full_covariant_action_ledger, gamma, theta0, V0
+from theory.covariant_action import (
+    canonical_action_ledger,
+    full_covariant_action_ledger,
+    gamma,
+    theta0,
+    V0,
+    m_chi2,
+    g_chi_psi,
+    lambda_R,
+)
 
 
 def micro_response_ledger() -> Dict[str, sp.Expr]:
@@ -26,45 +38,53 @@ def micro_response_ledger() -> Dict[str, sp.Expr]:
     derivation = micro_response_derivation_ledger()
     return {
         **derivation,
-        "status": sp.Symbol("derived_micro_response"),
+        "status": sp.Symbol("assumed_minimal_response_ansatz"),
     }
 
 
 def micro_response_derivation_ledger() -> Dict[str, sp.Expr]:
-    """Derive the local response scalar from minimal symmetry requirements.
+    """Construct one dimensionally consistent response-scalar ansatz.
 
-    The response scalar is the unique lowest-order nonnegative local scalar
+    The chosen scalar is a lowest-order nonnegative local ansatz
     built from the weak-field deviation terms:
     - it vanishes at the canonical weak-field point;
     - it is even under sign flips of the fluctuation variables;
-    - it contains the minimal number of independent quadratic terms;
+    - it contains one independent coefficient scale for every quadratic term;
     - it is local and rotationally invariant on the preferred slicing.
     """
     theta = sp.Symbol("theta_eff", positive=True, real=True)
     R = sp.Symbol("R", nonnegative=True, real=True)
-    chi = sp.Symbol("chi", real=True)
+    varphi = sp.Symbol("varphi", real=True)
     grad_theta_sq = sp.Symbol("grad_theta_sq", nonnegative=True, real=True)
     grad_R_sq = sp.Symbol("grad_R_sq", nonnegative=True, real=True)
-    grad_chi_sq = sp.Symbol("grad_chi_sq", nonnegative=True, real=True)
+    grad_varphi_sq = sp.Symbol("grad_varphi_sq", nonnegative=True, real=True)
+    M_R = sp.Symbol("M_R", positive=True, real=True)
+    M_varphi = sp.Symbol("M_varphi", positive=True, real=True)
+    L_theta = sp.Symbol("L_theta", positive=True, real=True)
+    L_R = sp.Symbol("L_R", positive=True, real=True)
+    L_varphi = sp.Symbol("L_varphi", positive=True, real=True)
     response = sp.Symbol("R_micro", nonnegative=True, real=True)
     delta_theta_sq = sp.simplify((theta / theta0 - 1) ** 2)
-    psi_sq = sp.simplify(R**2)
-    chi_sq = sp.simplify(chi**2)
+    psi_sq = sp.simplify((R / M_R) ** 2)
+    varphi_sq = sp.simplify((varphi / M_varphi) ** 2)
+    grad_theta_term = sp.simplify((L_theta / theta0) ** 2 * grad_theta_sq)
+    grad_R_term = sp.simplify((L_R / M_R) ** 2 * grad_R_sq)
+    grad_varphi_term = sp.simplify((L_varphi / M_varphi) ** 2 * grad_varphi_sq)
     response_def = sp.simplify(
         delta_theta_sq
         + psi_sq
-        + chi_sq
-        + grad_theta_sq
-        + grad_R_sq
-        + grad_chi_sq
+        + varphi_sq
+        + grad_theta_term
+        + grad_R_term
+        + grad_varphi_term
     )
     terms = {
         "delta_theta_sq": delta_theta_sq,
         "psi_sq": psi_sq,
-        "chi_sq": chi_sq,
-        "grad_theta_sq": grad_theta_sq,
-        "grad_R_sq": grad_R_sq,
-        "grad_chi_sq": grad_chi_sq,
+        "varphi_sq": varphi_sq,
+        "grad_theta_term": grad_theta_term,
+        "grad_R_term": grad_R_term,
+        "grad_varphi_term": grad_varphi_term,
     }
     axioms = {
         "locality": sp.Integer(1),
@@ -72,30 +92,37 @@ def micro_response_derivation_ledger() -> Dict[str, sp.Expr]:
         "even_quadratic_order": sp.Integer(1),
         "positive_semidefinite": sp.Integer(1),
         "rotational_invariance": sp.Integer(1),
-        "minimal_independent_terms": sp.Integer(1),
+        "dimensionless_terms": sp.Integer(1),
     }
     return {
         "theta_eff": theta,
         "R": R,
-        "chi": chi,
+        "varphi": varphi,
+        "chi": varphi,
+        "M_R": M_R,
+        "M_varphi": M_varphi,
+        "L_theta": L_theta,
+        "L_R": L_R,
+        "L_varphi": L_varphi,
         "grad_theta_sq": grad_theta_sq,
         "grad_R_sq": grad_R_sq,
-        "grad_chi_sq": grad_chi_sq,
+        "grad_varphi_sq": grad_varphi_sq,
+        "grad_chi_sq": grad_varphi_sq,
         "delta_theta_sq": delta_theta_sq,
         "psi_sq": psi_sq,
-        "chi_sq": chi_sq,
+        "varphi_sq": varphi_sq,
         "terms": terms,
         "axioms": axioms,
         "R_micro": response,
         "R_micro_definition": response_def,
-        "status": sp.Symbol("derived_micro_response"),
+        "status": sp.Symbol("assumed_minimal_response_ansatz"),
     }
 
 
 def micro_measure_derivation_ledger() -> Dict[str, sp.Expr]:
-    """Derive the preferred-slicing measure used by the local micro action.
+    """Record the assumed preferred-slicing coordinate measure.
 
-    The measure is not a new physical degree of freedom. It is the unique
+    The measure is not a new physical degree of freedom. It is a chosen
     lowest-order positive volume element compatible with the local preferred
     slicing used for the derived micro layer:
     - it is orientation-preserving;
@@ -118,24 +145,24 @@ def micro_measure_derivation_ledger() -> Dict[str, sp.Expr]:
         "measure_dt_d3x": measure,
         "product": measure,
         "axioms": axioms,
-        "status": sp.Symbol("derived_micro_measure"),
+        "status": sp.Symbol("assumed_preferred_slicing_measure"),
     }
 
 
 def micro_action_ledger() -> Dict[str, sp.Expr]:
-    """Return the derived microphysics ledger."""
+    """Return the working local effective-action ansatz ledger."""
     resp = micro_response_ledger()
     measure_ledger = micro_measure_derivation_ledger()
     theta = resp["theta_eff"]
     R = resp["R"]
-    chi = resp["chi"]
+    varphi = resp["varphi"]
     grad_theta_sq = resp["grad_theta_sq"]
     grad_R_sq = resp["grad_R_sq"]
-    grad_chi_sq = resp["grad_chi_sq"]
+    grad_varphi_sq = resp["grad_varphi_sq"]
     response = resp["R_micro"]
     theta_dot_sq = sp.Symbol("theta_dot_sq", nonnegative=True, real=True)
     R_dot_sq = sp.Symbol("R_dot_sq", nonnegative=True, real=True)
-    chi_dot_sq = sp.Symbol("chi_dot_sq", nonnegative=True, real=True)
+    varphi_dot_sq = sp.Symbol("varphi_dot_sq", nonnegative=True, real=True)
 
     measure = measure_ledger["measure_dt_d3x"]
 
@@ -144,20 +171,22 @@ def micro_action_ledger() -> Dict[str, sp.Expr]:
     b_theta = sp.simplify(gamma**2 + response)
     a_R = sp.simplify(1 + response)
     b_R = sp.simplify(1 + response)
-    z_t = sp.simplify(1 + response)
-    z_s = sp.simplify(1 + 2 * response)
+    # On the slowing branch R_micro >= 0 must imply n^2 = Z_t/Z_s >= 1.
+    z_t = sp.simplify(1 + 2 * response)
+    z_s = sp.simplify(1 + response)
 
-    v_theta_micro = sp.Rational(1, 2) * theta**2 + sp.Rational(1, 4) * theta**4
-    v_R_micro = sp.Rational(1, 2) * V0 * R**2 + sp.Rational(1, 4) * R**4
-    v_matter_micro = sp.Rational(1, 2) * chi**2 + sp.Rational(1, 4) * chi**4
+    chi_theta = sp.sqrt(3) * sp.log(theta / theta0)
+    v_theta_micro = sp.Rational(1, 2) * m_chi2 * chi_theta**2 + g_chi_psi * chi_theta * R**2
+    v_R_micro = sp.Rational(1, 2) * V0 * R**2 + sp.Rational(1, 4) * lambda_R * R**4
+    v_matter_micro = sp.Rational(1, 2) * varphi**2 + sp.Rational(1, 4) * varphi**4
 
     l_theta_micro = sp.Rational(3, 2) * a_theta * grad_ln_theta_sq + sp.Rational(1, 2) * b_theta * grad_theta_sq - v_theta_micro
     l_R_micro = sp.Rational(1, 2) * a_R * grad_R_sq - v_R_micro
-    l_matter_micro = sp.Rational(1, 2) * z_t * chi_dot_sq - sp.Rational(1, 2) * z_s * grad_chi_sq - v_matter_micro
-    l_int_micro = response * (theta**2 * R**2 + theta**2 * chi**2)
+    l_matter_micro = sp.Rational(1, 2) * z_t * varphi_dot_sq - sp.Rational(1, 2) * z_s * grad_varphi_sq - v_matter_micro
+    l_int_micro = response * (chi_theta * R**2 + chi_theta**2)
     l_micro = sp.simplify(l_theta_micro + l_R_micro + l_matter_micro + l_int_micro)
 
-    n_sq = sp.simplify(z_s / z_t)
+    n_sq = sp.simplify(z_t / z_s)
     n = sp.sqrt(n_sq)
 
     weak_field_matching = {
@@ -176,17 +205,20 @@ def micro_action_ledger() -> Dict[str, sp.Expr]:
     return {
         "theta_eff": theta,
         "R": R,
-        "chi": chi,
+        "varphi": varphi,
+        "chi": varphi,
         "R_micro": response,
         "R_micro_definition": resp["R_micro_definition"],
         "measure_dt_d3x": measure,
         "measure_ledger": measure_ledger,
         "theta_dot_sq": theta_dot_sq,
         "R_dot_sq": R_dot_sq,
-        "chi_dot_sq": chi_dot_sq,
+        "varphi_dot_sq": varphi_dot_sq,
+        "chi_dot_sq": varphi_dot_sq,
         "grad_theta_sq": grad_theta_sq,
         "grad_R_sq": grad_R_sq,
-        "grad_chi_sq": grad_chi_sq,
+        "grad_varphi_sq": grad_varphi_sq,
+        "grad_chi_sq": grad_varphi_sq,
         "grad_ln_theta_sq": grad_ln_theta_sq,
         "A_Theta": a_theta,
         "B_Theta": b_theta,
@@ -207,20 +239,20 @@ def micro_action_ledger() -> Dict[str, sp.Expr]:
         "n": n,
         "weak_field_matching": weak_field_matching,
         "bridge_to_covariant": bridge_to_covariant,
-        "status": sp.Symbol("derived_micro_action"),
+        "status": sp.Symbol("assumed_working_micro_action"),
     }
 
 
 def micro_action_summary() -> Dict[str, sp.Expr]:
-    """Return a compact summary of the derived microphysics ledger."""
+    """Return a compact summary of the working effective-action ansatz."""
     return {
         **micro_action_ledger(),
-        "status": sp.Symbol("derived_microphysics"),
+        "status": sp.Symbol("assumed_local_effective_action"),
     }
 
 
 def micro_to_reduced_bridge_ledger() -> Dict[str, sp.Expr]:
-    """Return the explicit bridge from S_micro to the reduced canon S_red."""
+    """Return imposed matching targets from S_micro to S_red."""
     micro = micro_action_ledger()
     canonical = canonical_action_ledger()
     s_red = canonical["S_red"]
@@ -266,12 +298,12 @@ def micro_to_reduced_bridge_ledger() -> Dict[str, sp.Expr]:
         "bridge_conditions": bridge_conditions,
         "weak_field_reduction": weak_field_reduction,
         "reduction_targets": reduction_targets,
-        "status": sp.Symbol("derived_microphysics_reduction"),
+        "status": sp.Symbol("conditional_matching_to_reduced_target"),
     }
 
 
 def micro_to_covariant_bridge_ledger() -> Dict[str, sp.Expr]:
-    """Return the explicit bridge from S_micro to the current covariant canon."""
+    """Return the imposed match to the effective covariant completion."""
     reduction = micro_to_reduced_bridge_ledger()
     canonical_cov = full_covariant_action_ledger()
     s_cov = canonical_cov["S_cov"]
@@ -279,16 +311,16 @@ def micro_to_covariant_bridge_ledger() -> Dict[str, sp.Expr]:
         **reduction,
         "S_cov": s_cov,
         "matter_completion": canonical_cov["S_matter"],
-        "status": sp.Symbol("derived_microphysics_bridge"),
+        "status": sp.Symbol("conditional_matching_to_covariant_completion"),
     }
 
 
 def propagation_law_closure_ledger() -> Dict[str, sp.Expr]:
-    """Return the explicit closure of the propagation-law chain.
+    """Return the conditional universal-response contract.
 
     This ledger pins three points:
     1. `g`/`g_hat` are bookkeeping records, not primary ontology;
-    2. all matter sectors share one response ratio `Z_s/Z_t`;
+    2. all matter sectors share one response ratio `Z_t/Z_s` for `n²`;
     3. the weak-field normalization is fixed before any fit.
     """
     micro = micro_action_ledger()
@@ -297,7 +329,7 @@ def propagation_law_closure_ledger() -> Dict[str, sp.Expr]:
 
     z_t = micro["Z_t"]
     z_s = micro["Z_s"]
-    n_sq = sp.simplify(z_s / z_t)
+    n_sq = sp.simplify(z_t / z_s)
     n = sp.sqrt(n_sq)
     phi_eff = canonical["Phi_eff"]
     weak_n_linear = sp.simplify(1 + 2 * phi_eff)
@@ -329,16 +361,16 @@ def propagation_law_closure_ledger() -> Dict[str, sp.Expr]:
         "normalization_fixed_before_fit": sp.Integer(1),
     }
     observable_map = {
-        "redshift": sp.Symbol("Delta_nu_over_nu = Delta_ln_n"),
-        "delay": sp.Symbol("t_signal = integral_n_dl"),
-        "lensing": sp.Symbol("alpha = integral_grad_perp_ln_n_dl"),
-        "probe_acceleration": sp.Symbol("a_probe = -grad_ln_n"),
+        "redshift": sp.Symbol("requires_derived_N_t"),
+        "delay": sp.Symbol("t_signal = integral_n_opt_dl"),
+        "lensing": sp.Symbol("alpha = integral_grad_perp_ln_n_opt_dl"),
+        "probe_acceleration": sp.Symbol("requires_derived_N_t"),
     }
     closure_chain = (
         "S_micro",
         "R_micro",
         "universal_Z_t_Z_s",
-        "n_sq_equals_Z_s_over_Z_t",
+        "n_sq_equals_Z_t_over_Z_s",
         "g_hat_bookkeeping_only",
         "weak_field_observables",
     )
@@ -354,17 +386,17 @@ def propagation_law_closure_ledger() -> Dict[str, sp.Expr]:
         "observable_map": observable_map,
         "closure_chain": closure_chain,
         "S_cov": bridge["S_cov"],
-        "status": sp.Symbol("propagation_law_closed"),
+        "status": sp.Symbol("conditional_universal_response_contract"),
     }
 
 
 def vacuum_offset_source_ledger() -> Dict[str, sp.Expr]:
-    """Return the source-map sanity check for vacuum energy offsets.
+    """Record what the coordinate-density check can say about a vacuum offset.
 
-    The check is deliberately narrow. An absolute additive constant in the
-    matter effective action is not allowed to act as a direct Θ–Ψ source.
-    Only terms that depend on the local response data (`R_micro`, `Z_t`, `Z_s`,
-    `n`) or on boundary differences can contribute to the source map.
+    Differentiating the constant density gives zero, but this calculation holds
+    the preferred-slicing measure fixed.  If the physical measure depends on
+    Θ or Ψ, its variation supplies an additional source term.  Consequently
+    decoupling of the absolute offset is not established by this ledger.
     """
     micro = micro_action_ledger()
     theta = micro["theta_eff"]
@@ -411,9 +443,11 @@ def vacuum_offset_source_ledger() -> Dict[str, sp.Expr]:
         "offset_sources": offset_sources,
         "response_sources": response_sources,
         "boundary_sources": boundary_sources,
-        "additive_constant_decouples": sp.Integer(
+        "coordinate_density_derivatives_zero": sp.Integer(
             int(all(value == 0 for value in offset_sources.values()))
         ),
+        "measure_variation_included": sp.Integer(0),
+        "additive_constant_decouples": sp.Symbol("not_established"),
         "response_source_allowed": sp.Integer(
             int(response_sources["R_micro"] != 0)
         ),
@@ -422,13 +456,13 @@ def vacuum_offset_source_ledger() -> Dict[str, sp.Expr]:
         ),
         "n_sq": n_sq,
         "n": n,
-        "source_rule": sp.Symbol("source_depends_on_response_not_absolute_offset"),
-        "status": sp.Symbol("vacuum_offset_source_map"),
+        "source_rule": sp.Symbol("full_source_requires_measure_variation"),
+        "status": sp.Symbol("incomplete_vacuum_offset_variation"),
     }
 
 
 def micro_derivation_ledger() -> Dict[str, sp.Expr]:
-    """Return the explicit derivation ladder from micro action to the canon.
+    """Return the ordered matching ladder from the working action.
 
     The ledger is intentionally concrete:
     1. start from `S_micro`;
@@ -436,8 +470,9 @@ def micro_derivation_ledger() -> Dict[str, sp.Expr]:
     3. assemble the reduced canonical blocks;
     4. complete to `S_cov`.
 
-    This is a derivation ledger for the current canonical reduction, not a UV
-    uniqueness theorem.
+    The entries named ``*_derived`` are retained for API compatibility; their
+    values are matching targets and are not obtained by integrating the
+    displayed heavy modes.
     """
     micro = micro_action_ledger()
     canonical = canonical_action_ledger()
@@ -470,14 +505,14 @@ def micro_derivation_ledger() -> Dict[str, sp.Expr]:
             "S_cov",
         ],
         "bridge": bridge,
-        "status": sp.Symbol("derived_microphysics_derivation"),
+        "status": sp.Symbol("conditional_microphysics_matching_ladder"),
     }
 
 
-def micro_symbol_audit() -> Dict[str, Dict[str, sp.Expr]]:
-    """Return a compact audit table for the derived micro symbols.
+def micro_symbol_statuses() -> Dict[str, Dict[str, sp.Expr]]:
+    """Return symbol statuses distinguishing assumptions from consequences.
 
-    The audit splits symbols into:
+    The table splits symbols into:
     - derived: obtained by projection or algebraic matching;
     - assumed: minimal fields taken as part of the bridge;
     - diagnostic: used only as a compact consequence check.
@@ -492,8 +527,8 @@ def micro_symbol_audit() -> Dict[str, Dict[str, sp.Expr]]:
             "symbol": micro["theta_eff"],
         },
         "measure_dt_d3x": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("preferred-slicing volume form with unit coordinate normalization"),
+            "status": sp.Symbol("assumed"),
+            "reason": sp.Symbol("chosen preferred-slicing coordinate measure"),
             "symbol": micro["measure_dt_d3x"],
         },
         "R": {
@@ -507,43 +542,43 @@ def micro_symbol_audit() -> Dict[str, Dict[str, sp.Expr]]:
             "symbol": micro["chi"],
         },
         "R_micro": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("minimal local quadratic deviation from the canonical weak-field point"),
+            "status": sp.Symbol("assumed"),
+            "reason": sp.Symbol("chosen minimal local quadratic response ansatz"),
             "symbol": micro["R_micro"],
         },
         "Z_t": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("time-response coefficient from the derived micro layer"),
+            "status": sp.Symbol("conditional"),
+            "reason": sp.Symbol("consequence of the assumed micro action"),
             "symbol": micro["Z_t"],
         },
         "Z_s": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("space-response coefficient from the derived micro layer"),
+            "status": sp.Symbol("conditional"),
+            "reason": sp.Symbol("consequence of the assumed micro action"),
             "symbol": micro["Z_s"],
         },
         "n_sq": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("matching rule n^2 = Z_s / Z_t"),
+            "status": sp.Symbol("conditional"),
+            "reason": sp.Symbol("matching rule n^2 = Z_t / Z_s"),
             "symbol": micro["n_sq"],
         },
         "n": {
-            "status": sp.Symbol("derived"),
+            "status": sp.Symbol("conditional"),
             "reason": sp.Symbol("square root of the matched refractive index"),
             "symbol": micro["n"],
         },
         "S_micro": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("local action built from the derived reduction ledger"),
+            "status": sp.Symbol("assumed"),
+            "reason": sp.Symbol("working local action ansatz"),
             "symbol": micro["S_micro"],
         },
         "S_red": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("canonical reduced ledger recovered by reduction"),
+            "status": sp.Symbol("matched"),
+            "reason": sp.Symbol("assigned reduction target; heavy-mode integration not shown"),
             "symbol": bridge["S_red_from_micro"],
         },
         "S_cov": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("canonical covariant completion recovered by reduction"),
+            "status": sp.Symbol("assumed"),
+            "reason": sp.Symbol("effective covariant completion added as a target"),
             "symbol": full_covariant_action_ledger()["S_cov"],
         },
         "finite_redshift": {
@@ -556,14 +591,14 @@ def micro_symbol_audit() -> Dict[str, Dict[str, sp.Expr]]:
             "reason": sp.Symbol("single strong-field consequence on the compact branch"),
             "symbol": strong["strongfield_primary_consequence"]["finite_delay"],
         },
-        "ok_no_horizon": {
+        "global_horizon_status": {
             "status": sp.Symbol("diagnostic"),
             "reason": sp.Symbol("single strong-field consequence on the compact branch"),
-            "symbol": strong["strongfield_primary_consequence"]["no_horizon"],
+            "symbol": strong["strongfield_primary_consequence"]["global_horizon_status"],
         },
         "bridge_to_covariant": {
-            "status": sp.Symbol("derived"),
-            "reason": sp.Symbol("explicit reduction to the canonical covariant action"),
+            "status": sp.Symbol("conditional"),
+            "reason": sp.Symbol("matching chain without an explicit heavy-mode integration"),
             "symbol": micro["bridge_to_covariant"],
         },
     }
@@ -571,14 +606,11 @@ def micro_symbol_audit() -> Dict[str, Dict[str, sp.Expr]]:
 
 def micro_to_strongfield_primary_bridge(
 ) -> Dict[str, sp.Expr]:
-    """Return the single strong-field consequence tied to the derived micro layer.
+    """Return diagnostic strong-field proxies tied to the working micro layer.
 
     The reduction is theory-only: it is built from the micro derivation ledger and
     the diagnostic strong-field refractive rule, without calling into `checks/*`.
     """
     from theory.micro_strongfield import micro_to_strongfield_primary_bridge as bridge
 
-    return {
-        **bridge(),
-        "status": sp.Symbol("derived_microphysics_strongfield_bridge"),
-    }
+    return bridge()

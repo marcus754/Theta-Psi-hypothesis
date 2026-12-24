@@ -1,0 +1,22 @@
+{
+  "candidates": {
+    "consistent_candidate": {
+      "symplectic": {"c_omega": 2.0},
+      "phase": {"action_increment": 4.0, "phase_increment": 2.0},
+      "oscillator": {"energy": 6.0, "angular_frequency": 3.0},
+      "detector": {"event_action": 10.0, "phase_increment": 5.0}
+    },
+    "inconsistent_candidate": {
+      "symplectic": {"c_omega": 2.0},
+      "phase": {"action_increment": 4.0, "phase_increment": 2.0},
+      "oscillator": {"energy": 7.0, "angular_frequency": 3.0},
+      "detector": {"event_action": 10.0, "phase_increment": 5.0}
+    },
+    "incomplete_candidate": {
+      "symplectic": {"c_omega": 2.0},
+      "phase": {"action_increment": null, "phase_increment": null},
+      "oscillator": {"energy": 6.0, "angular_frequency": 3.0},
+      "detector": {"event_action": 10.0, "phase_increment": 5.0}
+    }
+  }
+}

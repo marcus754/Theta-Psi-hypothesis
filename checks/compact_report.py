@@ -3,10 +3,10 @@
 Compact-object report helpers for the finite optical-index regime.
 
 This module computes simple, finite diagnostic observables for the
-"black-star" (no true horizon) branch:
-- n_surface, n_peak
-- z_surface = n_surface / n_obs - 1
-- delay_proxy = sum_i (n_i - n_obs) along a sampled trajectory
+sampled compact branch:
+- optical n_surface, n_peak
+- clock redshift z_surface = N_t,surface / N_t,obs - 1
+- optical delay_proxy along a sampled trajectory
 
 The diagnostics are intentionally lightweight and model-internal. They are
 useful for scans and triage before full ray-tracing / strong-field fits.
@@ -16,7 +16,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
-from theory.optical_metric import canonical_refractive_index_from_theta
+from theory.optical_metric import (
+    canonical_clock_index_from_theta,
+    canonical_refractive_index_from_theta,
+)
 
 
 def compute_compact_metrics(
@@ -31,14 +34,19 @@ def compute_compact_metrics(
     if n_obs <= 0.0:
         raise ValueError("n_obs must be > 0")
 
-    n_vals = [
+    n_opt_vals = [
         canonical_refractive_index_from_theta(th, theta_scale=theta_scale)
         for th in theta
     ]
-    n_surface = n_vals[-1]
-    n_peak = max(n_vals)
-    z_surface = n_surface / n_obs - 1.0
-    delay_proxy = sum((nv - n_obs) for nv in n_vals)
+    n_time_vals = [
+        canonical_clock_index_from_theta(th, theta_scale=theta_scale)
+        for th in theta
+    ]
+    n_surface = n_opt_vals[-1]
+    n_peak = max(n_opt_vals)
+    z_surface = n_time_vals[-1] / n_obs - 1.0
+    n_opt_obs = n_obs * n_obs
+    delay_proxy = sum((nv - n_opt_obs) for nv in n_opt_vals)
     return {
         "n_surface": n_surface,
         "n_peak": n_peak,
@@ -46,7 +54,9 @@ def compute_compact_metrics(
         "z_surface_proxy": z_surface,
         "delay": delay_proxy,
         "delay_proxy": delay_proxy,
-        "has_horizon": False,
+        "n_time_surface": n_time_vals[-1],
+        "has_horizon": None,
+        "horizon_status": "not_established_by_sampled_local_profile",
     }
 
 

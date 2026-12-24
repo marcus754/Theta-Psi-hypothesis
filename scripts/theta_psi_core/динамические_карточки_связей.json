@@ -1,0 +1,16 @@
+{
+  "sectors": {
+    "second_class_pair": {
+      "velocity_hessian": [[1.0, 0.0], [0.0, 0.0]],
+      "hamiltonian_hessian": [[1.0, 0.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 0.0]]
+    },
+    "first_class_pair": {
+      "velocity_hessian": [[1.0, 0.0], [0.0, 0.0]],
+      "hamiltonian_hessian": [[1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]]
+    },
+    "regular_sector": {
+      "velocity_hessian": [[1.0]],
+      "hamiltonian_hessian": [[1.0, 0.0], [0.0, 1.0]]
+    }
+  }
+}

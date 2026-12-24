@@ -1,0 +1,20 @@
+{
+  "branches": [
+    {
+      "name": "my_branch",
+      "clock": "global constrained mode",
+      "connection": "composite",
+      "internal_rank": 2,
+      "kinetic": [
+        [2.0, 0.0],
+        [0.0, 1.0]
+      ],
+      "constraints": [
+        [0.0, 1.0]
+      ],
+      "principal_symbols": [
+        [-1.0, 1.0]
+      ]
+    }
+  ]
+}

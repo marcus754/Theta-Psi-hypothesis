@@ -15,7 +15,8 @@ def test_stability_and_energy_positive():
     gamma = 1.0
     V0 = 0.3
     for _ in range(50):
-        x = random.uniform(-1.2,1.2)
+        # The logarithmic clock coordinate defines the physical branch θ>0.
+        x = random.uniform(0.05, 1.2)
         theta = (math.sqrt(3.0)/gamma)*math.tanh(x)
         theta = max(min(theta, 0.99*math.sqrt(3.0)/abs(gamma)), -0.99*math.sqrt(3.0)/abs(gamma))
         theta_dot = random.uniform(-0.2, 0.2)

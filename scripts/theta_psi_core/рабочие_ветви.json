@@ -1,0 +1,78 @@
+{
+  "branches": [
+    {
+      "name": "metric_equivalent_common_cone",
+      "clock": "global candidate",
+      "connection": "composite",
+      "internal_rank": "not fixed",
+      "kinetic": [[2.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 3.0]],
+      "constraints": [[0.0, 0.0, 1.0]],
+      "principal_symbols": [[-1.0, 1.0], [-1.0, 1.0]],
+      "linearized_coefficients": {
+        "A_T": 1.0,
+        "B_T": 1.0,
+        "alpha_5": 0.0,
+        "extra_polarizations": 0
+      },
+      "observables": {
+        "gw_speed_ratio": 1.0,
+        "ppn_gamma_minus_one": 0.0,
+        "fifth_force_strength": 0.0,
+        "extra_polarizations": 0.0
+      },
+      "observational_bounds": {
+        "gw_speed_ratio": [1.0, 1.0],
+        "ppn_gamma_minus_one": [0.0, 0.0],
+        "fifth_force_strength": [0.0, 0.0]
+      }
+    },
+    {
+      "name": "local_clock_branch",
+      "clock": "local regular candidate",
+      "connection": "not fixed",
+      "internal_rank": "not fixed",
+      "kinetic": [[2.0, 0.0], [0.0, 1.0]],
+      "constraints": [],
+      "principal_symbols": [[-1.0, 1.0], [-1.0, 0.7]],
+      "linearized_coefficients": {
+        "A_T": 1.0,
+        "B_T": 0.7,
+        "alpha_5": null,
+        "extra_polarizations": null
+      },
+      "observables": {
+        "gw_speed_ratio": null,
+        "ppn_gamma_minus_one": null,
+        "fifth_force_strength": null,
+        "extra_polarizations": null
+      },
+      "observational_bounds": {
+        "gw_speed_ratio": [1.0, 1.0],
+        "ppn_gamma_minus_one": [0.0, 0.0],
+        "fifth_force_strength": [0.0, 0.0]
+      }
+    },
+    {
+      "name": "multimode_spectral_branch",
+      "clock": "global or branch-dependent",
+      "connection": "composite or independent",
+      "internal_rank": 5,
+      "kinetic": [[1.0, 0.0], [0.0, 1.0]],
+      "constraints": [],
+      "principal_symbols": [[-1.0, 1.0]],
+      "linearized_coefficients": {
+        "A_T": null,
+        "B_T": null,
+        "alpha_5": null,
+        "extra_polarizations": null
+      },
+      "observables": {
+        "gw_speed_ratio": null,
+        "ppn_gamma_minus_one": null,
+        "fifth_force_strength": null,
+        "extra_polarizations": null
+      },
+      "observational_bounds": {}
+    }
+  ]
+}

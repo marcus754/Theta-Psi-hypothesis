@@ -1,0 +1,61 @@
+{
+  "branches": [
+    {
+      "name": "global_clock_common_q0_candidate",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "symplectic_scale": 2.0,
+          "reference_form": [[0.0, 1.0], [-1.0, 0.0]]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "symplectic_scale": 2.0,
+          "reference_form": [[0.0, 1.0], [-1.0, 0.0]]
+        }
+      ]
+    },
+    {
+      "name": "regular_common_q0_candidate",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 1.0],
+          "hamiltonian_diagonal": [1.0, 1.0, 1.0, 1.0],
+          "symplectic_scale": 1.0,
+          "reference_form": [[0.0, 1.0, 0.0, 0.0], [-1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [0.0, 0.0, -1.0, 0.0]]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 1.0],
+          "hamiltonian_diagonal": [1.0, 1.0, 1.0, 1.0],
+          "symplectic_scale": 1.0,
+          "reference_form": [[0.0, 1.0, 0.0, 0.0], [-1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [0.0, 0.0, -1.0, 0.0]]
+        }
+      ]
+    },
+    {
+      "name": "different_q0_scales",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 1.0],
+          "hamiltonian_diagonal": [1.0, 1.0, 1.0, 1.0],
+          "symplectic_scale": 1.0,
+          "reference_form": [[0.0, 1.0, 0.0, 0.0], [-1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [0.0, 0.0, -1.0, 0.0]]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 1.0],
+          "hamiltonian_diagonal": [1.0, 1.0, 1.0, 1.0],
+          "symplectic_scale": 2.0,
+          "reference_form": [[0.0, 1.0, 0.0, 0.0], [-1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [0.0, 0.0, -1.0, 0.0]]
+        }
+      ]
+    }
+  ]
+}

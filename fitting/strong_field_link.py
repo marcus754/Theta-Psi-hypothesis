@@ -105,7 +105,7 @@ def derive_compact_star_params_from_background(
     calibrate_theta_c: bool = False,
     calibrate_forward_reg_strength: float = 0.0,
     **_legacy_kwargs,
-) -> Dict[str, float]:
+) -> Dict[str, object]:
     """
     Map background trajectory statistics to compact-star profile parameters.
 
@@ -124,15 +124,15 @@ def derive_compact_star_params_from_background(
     j_refr = [max(0.0, float(v)) for v in out.get("J_refr", [])]
     i_grad = [max(0.0, float(v)) for v in out.get("I_grad", [])]
 
-    # Physical scale derivation instead of quantile-based matching.
-    # From docs/17: rc^2 ~ gamma^2 / V0 (approx scale of the bridge).
-    # We use theta_c_scale as a fixed theoretical multiplier, not a fit knob.
+    # Diagnostic bridge estimate only. The relation rc^2 ~ gamma^2 / V0 is a
+    # heuristic scale estimate, not a consequence of the stationary equations.
+    # It must not be promoted to the canonical action without a derivation.
     rc2 = max(1e-12, (gamma * gamma) / max(abs(V0), 1e-12))
     rc = math.sqrt(rc2)
     
-    # theta_c (value at center) is pinned to the background theta_0 (1.0 in normalized units)
-    # plus a correction from the potential depth.
-    theta_c = max(1e-6, float(theta_c_scale) * (1.0 + 0.1 * rc))
+    # The compact branch is a slowing profile below the asymptotic background
+    # theta_0=1 in normalized units.
+    theta_c = max(1e-6, float(theta_c_scale) * (1.0 - 0.1 * rc))
     
     # m2 (mass scale) is derived from the field stiffness
     m2 = max(1e-6, float(m2_scale) * (1.0 / rc2 + abs(V0)))
@@ -145,6 +145,11 @@ def derive_compact_star_params_from_background(
         "m2": m2,
         "lam": lam,
         "rc_derived": rc,
+        "mean_j_refr": float(sum(j_refr) / len(j_refr)) if j_refr else 0.0,
+        "mean_i_grad": float(sum(i_grad) / len(i_grad)) if i_grad else 0.0,
+        "j_refr_q50": float(_quantile(j_refr, 0.50)),
+        "j_refr_q95": float(_quantile(j_refr, 0.95)),
+        "bridge_status": "diagnostic_only_heuristic",
     }
 
     # Optional local calibration of compact-profile parameters directly against

@@ -1,6 +1,8 @@
-"""Provisional inference layer for Θ–Ψ.
+"""Исторический слой подбора параметров прежней модели Θ–Ψ.
 
-This package is not the physical kernel. Its role is narrower and provisional:
+Численный подбор нельзя переносить на единое действие до вывода наблюдаемого
+космологического масштаба из пространственного блока Θ. Пакет сохранён для
+воспроизводимости. Его прежняя роль:
 - load observational inputs;
 - request predictions from the kernel through stable interfaces;
 - assemble likelihoods, bridge relations and sampling utilities.

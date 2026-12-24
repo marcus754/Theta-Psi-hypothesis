@@ -1,0 +1,25 @@
+{
+  "candidates": {
+    "stable_defect": {
+      "lambda": 4.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0,
+      "fluctuation_wavenumbers": [0.0, 1.0, 2.0]
+    },
+    "stable_defect_with_q0": {
+      "lambda": 4.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0,
+      "q0": 2.0,
+      "fluctuation_wavenumbers": [0.0, 1.0, 2.0]
+    },
+    "unstable_signs": {
+      "lambda": -1.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0
+    }
+  }
+}

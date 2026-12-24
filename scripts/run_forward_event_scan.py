@@ -64,8 +64,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 refractive_j_star=args.refractive_j_star,
                 kappa_refr=args.kappa_refr,
             )
-            prof = solve_compact_star_profile(p)
-            ll = loglike_forward_events(prof, events)
+            try:
+                prof = solve_compact_star_profile(p)
+                ll = loglike_forward_events(prof, events)
+            except (ValueError, OverflowError, ZeroDivisionError):
+                # Недопустимая ветвь или разрушившийся радиальный профиль
+                # остаются отклонённой точкой сканирования.
+                prof = {"z_surface": float("inf"), "delay_proxy": float("inf")}
+                ll = float("-inf")
             rows.append(
                 {
                     "theta_c": tc,
@@ -78,7 +84,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "kappa_refr": args.kappa_refr,
                     "z_surface": float(prof["z_surface"]),
                     "delay_proxy": float(prof["delay_proxy"]),
-                    "chi2_forward_events": -2.0 * float(ll),
+                    "chi2_forward_events": (-2.0 * float(ll)
+                                            if ll != float("-inf") else float("inf")),
                 }
             )
 

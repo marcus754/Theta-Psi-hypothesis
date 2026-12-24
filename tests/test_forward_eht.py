@@ -29,8 +29,8 @@ class TestThetaProfile:
         assert abs(theta - theta_c) < 1e-10
     
     def test_theta_decays_with_radius(self):
-        """θ(r) should decrease with radius."""
-        theta_c = 1.0
+        """θ(r) should decrease toward the background value."""
+        theta_c = 2.0
         theta_1 = theta_profile_schwarzschild_like(1.0, theta_c, m2=10.0, lam=0.1)
         theta_2 = theta_profile_schwarzschild_like(2.0, theta_c, m2=10.0, lam=0.1)
         assert theta_1 > theta_2
@@ -38,7 +38,7 @@ class TestThetaProfile:
     def test_theta_positive(self):
         """θ(r) should be positive everywhere."""
         for r in [0.0, 0.1, 1.0, 5.0, 10.0]:
-            theta = theta_profile_schwarzschild_like(r, theta_c=1.0, m2=10.0, lam=0.1)
+            theta = theta_profile_schwarzschild_like(r, theta_c=2.0, m2=10.0, lam=0.1)
             assert theta > 0
     
     def test_theta_zero_at_negative_r(self):

@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Derived microphysics perturbation ledger for the Θ–Ψ layer.
+"""Исторический реестр возмущений прежнего эффективного действия Θ–Ψ.
 
 This module checks the microscopic action in a preferred slicing and records
-the minimal conditions under which the derived micro layer reduces to the
-current canonical reduced sector without introducing new propagating modes.
+the sign conditions of its displayed quadratic block.  Mode counting requires
+the full constraint system and is outside this local check. Действующий
+квадратичный инвариант находится в theory.unified_action.
 """
 from __future__ import annotations
 
@@ -53,12 +54,15 @@ def micro_perturbation_ledger(
         and float(z_t) == 1.0
         and float(z_s) == 1.0
     )
-    n_sq = float(z_s) / float(z_t)
+    n_sq = float(z_t) / float(z_s) if float(z_s) != 0.0 else float("nan")
     c_theta_sq = float(b_theta) / float(a_theta)
     c_psi_sq = float(b_psi) / float(a_psi)
     c_matter_sq = float(z_s) / float(z_t)
 
-    no_new_modes = kinetic_positive and matter_response_positive
+    # Positivity controls the signs of the displayed quadratic block.  It does
+    # not establish the rank of the full constraint system, so it cannot prove
+    # the absence of additional modes.
+    no_new_modes = False
     healthy = bool(
         kinetic_positive
         and matter_response_positive
@@ -86,7 +90,7 @@ def micro_perturbation_ledger(
         "no_new_modes": no_new_modes,
         "healthy": healthy,
         "perturbation_quadratic": perturbation_quadratic,
-        "status": sp.Symbol("derived_micro_perturbation"),
+        "status": sp.Symbol("local_quadratic_sign_check"),
     }
 
 
@@ -96,10 +100,10 @@ def casimir_boundary_ledger(
     z_t: float = 1.0,
     z_s: float = 1.0,
 ) -> Dict[str, Any]:
-    """Return the minimal Casimir sanity check for the micro matter sector.
+    """Return the parallel-plate Casimir check for the matter sector.
 
     This is a boundary effect of the matter modes governed by
-    ``L_matter = 1/2 Z_t chi_dot^2 - 1/2 Z_s |grad chi|^2 - ...``.
+    ``L_matter = 1/2 Z_t varphi_dot^2 - 1/2 Z_s |grad varphi|^2 - ...``.
     For homogeneous response coefficients the mode dispersion is
     ``omega = sqrt(Z_s/Z_t) |k|`` in the preferred-slicing coordinates, so the
     parallel-plate Casimir energy scales by the same factor and returns the
@@ -112,8 +116,8 @@ def casimir_boundary_ledger(
         raise ValueError("plate_distance must be positive")
 
     response_positive = zt > 0.0 and zs > 0.0
-    n_sq = zs / zt if response_positive else float("nan")
-    c_eff = n_sq ** 0.5 if response_positive else float("nan")
+    n_sq = zt / zs if response_positive else float("nan")
+    c_eff = (zs / zt) ** 0.5 if response_positive else float("nan")
 
     standard_energy_per_area = -(sp.pi**2) / (720 * sp.Symbol("a") ** 3)
     standard_pressure = -(sp.pi**2) / (240 * sp.Symbol("a") ** 4)
@@ -123,7 +127,7 @@ def casimir_boundary_ledger(
 
     return {
         "boundary_type": sp.Symbol("parallel_plates"),
-        "matter_sector": sp.Symbol("chi_boundary_modes"),
+        "matter_sector": sp.Symbol("varphi_boundary_modes"),
         "new_ontology": 0,
         "plate_distance": a,
         "Z_t": zt,
@@ -138,5 +142,5 @@ def casimir_boundary_ledger(
             response_positive and zt == 1.0 and zs == 1.0 and c_eff == 1.0
         ),
         "healthy": bool(response_positive and n_sq > 0.0),
-        "status": sp.Symbol("casimir_boundary_sanity"),
+        "status": sp.Symbol("casimir_boundary_check"),
     }

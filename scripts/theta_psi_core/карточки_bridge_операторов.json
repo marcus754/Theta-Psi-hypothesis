@@ -1,0 +1,22 @@
+{
+  "actions": {
+    "current_minimal_action": {
+      "matter_mass_function": null,
+      "extra_polarization_operator": null
+    },
+    "mass_coupled_action": {
+      "matter_mass_function": {
+        "M_theta": 2.0,
+        "d_log_m_dR_at_v": 0.1
+      },
+      "extra_polarization_operator": null
+    },
+    "polarization_coupled_action": {
+      "matter_mass_function": null,
+      "extra_polarization_operator": {
+        "Z_scalar": 0.1,
+        "Z_tensor": 1.0
+      }
+    }
+  }
+}

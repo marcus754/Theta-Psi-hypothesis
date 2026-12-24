@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Exploratory symbolic derivation of the tensor-time Lagrangian L_Θ → L_eff(θ_eff).
+Исторический символьный вывод прежнего скалярного сокращения Θ.
 
 This module provides the mathematical bridge between the fundamental
 tensor field Θ_{μν} and the effective scalar Lagrangian used in
@@ -13,6 +13,8 @@ Key results:
 2. Kinetic term: 3/2 (θ̇/θ)² from G^{μνρσ}(Θ) = 3/4 · (Θ_{αβ} u^α u^β)^{-2} · P^{μνρσ}
 3. Mixing term: γ²/2 θ̇² from L_int(Θ,Ψ)
 4. Full L_eff = 3/2 (θ̇/θ)² + 1/2 Ψ̇² - 1/2 V0 Ψ² + 1/2 γ² θ̇²
+
+Действующая полная деформация находится в theory.unified_action.
 """
 from __future__ import annotations
 
@@ -246,8 +248,8 @@ def weak_field_limit() -> Dict[str, sp.Expr]:
     kappa, theta_0 = sp.symbols('kappa theta_0', positive=True, real=True)
     theta = sp.symbols('theta', positive=True, real=True)
     
-    # Weak-field proxy: Φ_eff = ln(θ/θ_0)
-    Phi_eff = sp.log(theta / theta_0)
+    # Weak-field proxy on the slowing branch: Φ_eff = ln(θ_0/θ)
+    Phi_eff = sp.log(theta_0 / theta)
     
     # Full n(θ)
     n_full = 1 + kappa * sp.asinh(Phi_eff)

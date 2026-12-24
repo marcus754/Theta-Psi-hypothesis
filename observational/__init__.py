@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Observational policy layer for Θ–Ψ.
+"""Исторический наблюдательный слой прежней модели Θ–Ψ.
 
-This package sits above `fitting/`:
+Пакет использует исторический слой ``fitting`` и пока не выдаёт предсказаний
+единого действия. Прежнее назначение:
 - compares Θ–Ψ with external baselines;
 - defines falsifiability protocols;
 - runs validation pipelines and summary reports.

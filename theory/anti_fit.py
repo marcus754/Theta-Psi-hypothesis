@@ -18,7 +18,7 @@ def anti_fit_ledger() -> Dict[str, object]:
     canonical_fixed = {
         "primary_ontology": ("Theta_mu_nu", "Psi"),
         "theta_eff_projection": "theta_eff^2 = Theta_mu_nu u^mu u^nu",
-        "phi_eff": "ln(theta_eff/theta_0)",
+        "phi_eff": "ln(theta_0/theta_eff) on the slowing branch",
         "weak_field_n_slope": 2,
         "weak_field_n_profile": "asinh",
         "adm_minimal_mixings_from_action": {
@@ -26,7 +26,7 @@ def anti_fit_ledger() -> Dict[str, object]:
             "epsG*": 0,
             "alpha_k2*": 0,
         },
-        "matter_response_ratio": "n^2 = Z_s/Z_t",
+        "matter_response_ratio": "n^2 = Z_t/Z_s",
         "epr_correlation_rule": "E(a,b) = -a dot b",
         "particle_definition": "stable localized Theta projection of Psi sector",
     }

@@ -1,0 +1,40 @@
+{
+  "candidates": {
+    "same_scale_but_unconnected": {
+      "sectors": [
+        {
+          "name": "theta",
+          "omega": [[0, 2], [-2, 0]],
+          "constraints": [],
+          "physical_basis": [[1, 0], [0, 1]],
+          "reference_form": [[0, 1], [-1, 0]]
+        },
+        {
+          "name": "psi",
+          "omega": [[0, 2], [-2, 0]],
+          "constraints": [],
+          "physical_basis": [[1, 0], [0, 1]],
+          "reference_form": [[0, 1], [-1, 0]]
+        }
+      ]
+    },
+    "different_scales": {
+      "sectors": [
+        {
+          "name": "theta",
+          "omega": [[0, 1], [-1, 0]],
+          "constraints": [],
+          "physical_basis": [[1, 0], [0, 1]],
+          "reference_form": [[0, 1], [-1, 0]]
+        },
+        {
+          "name": "psi",
+          "omega": [[0, 2], [-2, 0]],
+          "constraints": [],
+          "physical_basis": [[1, 0], [0, 1]],
+          "reference_form": [[0, 1], [-1, 0]]
+        }
+      ]
+    }
+  }
+}

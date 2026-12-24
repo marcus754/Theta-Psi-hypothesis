@@ -1,0 +1,28 @@
+{
+  "candidates": {
+    "velocity_dependent_metric": {
+      "a": 1.0,
+      "N": 1.0,
+      "M": 2.0,
+      "Z": 1.0,
+      "alpha": 0.2,
+      "ad": 0.1,
+      "Rd": 0.3,
+      "sd": 0.2,
+      "boundary_term_present": false,
+      "falloff_conditions": false
+    },
+    "regular_boundary_branch": {
+      "a": 1.0,
+      "N": 1.0,
+      "M": 2.0,
+      "Z": 1.0,
+      "alpha": 0.0,
+      "ad": 0.1,
+      "Rd": 0.3,
+      "sd": 0.2,
+      "boundary_term_present": true,
+      "falloff_conditions": true
+    }
+  }
+}

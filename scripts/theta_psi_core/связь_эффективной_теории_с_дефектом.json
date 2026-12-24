@@ -1,0 +1,14 @@
+{
+  "candidates": {
+    "reference": {
+      "M_theta": 2.0,
+      "v": 1.0,
+      "lambda": 4.0,
+      "c2": 1.0,
+      "c4": 4.0,
+      "eta_gw": 0.0,
+      "beta_5": 0.0,
+      "beta_pol": 0.0
+    }
+  }
+}

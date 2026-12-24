@@ -1,18 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Optical metric utilities for the Θ–Ψ hypothesis.
+Исторические средства прежней условной оптической модели Θ–Ψ.
 
 Baseline: a single universal index n(θ) induces an effective (optical) metric
-    g̃_{μν} = η_{μν} + (n(θ)^2 − 1) u_μ u_ν,
+    g̃_{μν} = η_{μν} + (n(θ)^(-2) − 1) u_μ u_ν,
 where u_μ is a unit timelike 4-vector constructed from θ (local clock) and
 η_{μν} = diag(1, -1, -1, -1) is the Minkowski metric in local inertial frame.
 
 This module exposes:
-- optical_metric(n, u): construct g̃_{μν} from a scalar n and timelike u.
+- optical_metric(n_time, u): construct the purely temporal part of g̃_{μν}.
+- isotropic_response_metric(n_time, n_space): local static response with
+  independent temporal and spatial projections of the same Θ response.
+- isotropic_optical_index(n_time, n_space): null-ray index n_opt=n_time*n_space.
 - normalize_timelike(u): return u normalized w.r.t. η so that η(u,u)=+1.
-- tensor_speed_optical_metric(): return c_T^2=1 as the low-energy EH response.
+- tensor_speed_optical_metric(): return c_T^2=1 for the assumed EH completion.
 
-See docs/14_optical_metric_emergent.md and docs/12_tensor_speed.md.
+Действующий световой вывод записан непосредственно из главного символа Ψ в
+docs/02_динамика/световой_и_вращательный_отклики.md.
 """
 from __future__ import annotations
 
@@ -43,12 +47,18 @@ def normalize_timelike(u: Sequence[float]) -> Tuple[float, float, float, float]:
     return (u[0]/scale, u[1]/scale, u[2]/scale, u[3]/scale)
 
 
-def optical_metric(n: float, u: Sequence[float]) -> Tuple[Tuple[float, ...], ...]:
-    """Return g̃_{μν} = η_{μν} + (n^2-1) u_μ u_ν.
+def optical_metric(n_time: float, u: Sequence[float]) -> Tuple[Tuple[float, ...], ...]:
+    """Return g̃_{μν} = η_{μν} + (n_time^-2-1) u_μ u_ν.
 
     u is treated as covariant components in the local inertial frame.
+    With signature (+---) and comoving u=(1,0,0,0), this gives
+    g̃_00=1/n² and therefore dτ=dt/n, as required by the canonical
+    clock convention.
     """
-    a = float(n)*float(n) - 1.0
+    n_value = float(n_time)
+    if not math.isfinite(n_value) or n_value <= 0.0:
+        raise ValueError("n must be finite and positive")
+    a = 1.0 / (n_value * n_value) - 1.0
     uu = (
         (u[0]*u[0], u[0]*u[1], u[0]*u[2], u[0]*u[3]),
         (u[1]*u[0], u[1]*u[1], u[1]*u[2], u[1]*u[3]),
@@ -60,21 +70,68 @@ def optical_metric(n: float, u: Sequence[float]) -> Tuple[Tuple[float, ...], ...
     )
 
 
+def isotropic_response_metric(
+    n_time: float,
+    n_space: float,
+) -> Tuple[Tuple[float, ...], ...]:
+    """Return the local static isotropic response metric.
+
+    ``ds² = dt²/n_time² - n_space² (dx²+dy²+dz²)``.
+
+    The two factors are projections of one effective Θ response, not two new
+    physical substances.  A resting clock has ``dτ=dt/n_time`` while a null
+    ray has ``dt=n_time*n_space*dl``.  Keeping them distinct prevents the
+    clock index from being silently identified with the full ray index.
+    """
+    nt = float(n_time)
+    ns = float(n_space)
+    if not math.isfinite(nt) or nt <= 0.0:
+        raise ValueError("n_time must be finite and positive")
+    if not math.isfinite(ns) or ns <= 0.0:
+        raise ValueError("n_space must be finite and positive")
+    return (
+        (1.0 / (nt * nt), 0.0, 0.0, 0.0),
+        (0.0, -(ns * ns), 0.0, 0.0),
+        (0.0, 0.0, -(ns * ns), 0.0),
+        (0.0, 0.0, 0.0, -(ns * ns)),
+    )
+
+
+def isotropic_optical_index(n_time: float, n_space: float) -> float:
+    """Return the coordinate optical index of the isotropic response."""
+    # Reuse metric validation so this helper cannot admit a different branch.
+    isotropic_response_metric(n_time, n_space)
+    return float(n_time) * float(n_space)
+
+
 def _phi_eff_from_theta(theta: float, theta_scale: float) -> float:
     """
     Smooth nonnegative weak-field proxy built from theta.
 
-    Canonical definition: Phi_eff = ln(theta / theta_scale).
-    Numerical regularization ensures it is smooth and vanishes at theta = theta_scale.
-    Interpreted as |Phi_eff| for matching n >= 1.
+    Canonical slowing-branch definition: Phi_eff = ln(theta_scale / theta).
+    The numerical profile uses its absolute value away from that branch so the
+    diagnostic API remains smooth and keeps n >= 1.
     """
     eps = 1e-12
     # Normalizing theta by theta_scale so that x=1 is the background (vacuum).
     x = float(theta) / max(float(theta_scale), eps)
-    # The potential Phi_eff is the log-deviation from the background.
-    val = math.log(max(x, eps))
-    # We return the absolute value to ensure n >= 1 even for negative fluctuations.
+    # Canonical slowing branch: theta < theta_scale gives Phi_eff > 0.
+    val = math.log(1.0 / max(x, eps))
+    # Outside the slowing branch this is a numerical diagnostic regularization.
     return math.sqrt(val * val + eps * eps) - eps
+
+
+def _canonical_phi_eff_from_theta(theta: float, theta_scale: float) -> float:
+    """Exact canonical slowing branch Φ_eff=ln(theta_scale/theta)."""
+    theta_value = float(theta)
+    scale_value = float(theta_scale)
+    if scale_value <= 0.0:
+        raise ValueError("theta_scale must be > 0")
+    if theta_value <= 0.0:
+        raise ValueError("theta must be > 0 on the physical branch")
+    if theta_value > scale_value:
+        raise ValueError("canonical slowing branch requires theta <= theta_scale")
+    return math.log(scale_value / theta_value)
 
 
 CANONICAL_WEAK_FIELD_KAPPA = 2.0
@@ -112,12 +169,25 @@ def canonical_refractive_index_from_theta(
     theta_scale: float = 1.0,
 ) -> float:
     """Canonical weak-field index fixed before data-facing fits."""
-    return _refractive_index_from_theta_profile(
-        theta,
-        theta_scale=theta_scale,
-        kappa_wf=CANONICAL_WEAK_FIELD_KAPPA,
-        profile=CANONICAL_REFRACTIVE_PROFILE,
-    )
+    phi_eff = _canonical_phi_eff_from_theta(theta, theta_scale)
+    return math.exp(CANONICAL_WEAK_FIELD_KAPPA * math.asinh(phi_eff))
+
+
+def canonical_clock_index_from_theta(
+    theta: float,
+    *,
+    theta_scale: float = 1.0,
+) -> float:
+    """Clock factor N_t with the Newtonian weak-field normalization.
+
+    The canonical refractive profile is the full ray index ``n_opt`` and has
+    slope two.  Under the minimal isotropic weak-field closure its temporal
+    and spatial projections are equal, so ``N_t=sqrt(n_opt)`` and has slope
+    one.  Equality beyond the matched weak-field sector remains an ansatz
+    until derived from the tensor Θ equations.
+    """
+    phi_eff = _canonical_phi_eff_from_theta(theta, theta_scale)
+    return math.exp(math.asinh(phi_eff))
 
 
 def diagnostic_refractive_index_from_theta(
@@ -176,10 +246,8 @@ def refractive_index_from_refractive_invariant(
 
 
 def phi_eff_from_theta_eff(theta_eff: float, theta_scale: float = 1.0) -> float:
-    """Public helper for the reduced weak-field proxy Φ_eff(θ_eff)."""
-    if theta_scale <= 0.0:
-        raise ValueError("theta_scale must be > 0")
-    return _phi_eff_from_theta(theta_eff, theta_scale)
+    """Public helper for canonical Φ_eff on the physical slowing branch."""
+    return _canonical_phi_eff_from_theta(theta_eff, theta_scale)
 
 
 def redshift_factor(
@@ -188,10 +256,10 @@ def redshift_factor(
     *,
     theta_scale: float = 1.0,
 ) -> float:
-    """Return 1+z = n_emit / n_obs for the finite n(theta) profile."""
-    n_emit = refractive_index_from_theta(theta_emit, theta_scale=theta_scale)
-    n_obs = refractive_index_from_theta(theta_obs, theta_scale=theta_scale)
-    return n_emit / n_obs
+    """Return 1+z = N_t,emit/N_t,obs for the clock response."""
+    nt_emit = canonical_clock_index_from_theta(theta_emit, theta_scale=theta_scale)
+    nt_obs = canonical_clock_index_from_theta(theta_obs, theta_scale=theta_scale)
+    return nt_emit / nt_obs
 
 
 def redshift_factor_theta_eff(
@@ -262,5 +330,5 @@ def n_finite_ok_theta_eff(
 
 
 def tensor_speed_optical_metric() -> float:
-    """Low-energy EH response on g̃ yields luminal tensor waves: c_T^2 = 1."""
+    """Return c_T²=1 for the assumed, not derived, EH completion."""
     return 1.0

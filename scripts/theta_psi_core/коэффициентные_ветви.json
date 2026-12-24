@@ -1,0 +1,31 @@
+{
+  "branches": [
+    {
+      "name": "metric_equivalent_quadratic_eft",
+      "coefficients": {
+        "c_Tt": 1.0,
+        "c_Tx": 1.0,
+        "c_S": 1.0,
+        "c_mix": 0.0
+      }
+    },
+    {
+      "name": "local_clock_quadratic_eft",
+      "coefficients": {
+        "c_Tt": 1.0,
+        "c_Tx": 0.7,
+        "c_S": 1.0,
+        "c_mix": null
+      }
+    },
+    {
+      "name": "multimode_unknown_eft",
+      "coefficients": {
+        "c_Tt": null,
+        "c_Tx": null,
+        "c_S": null,
+        "c_mix": null
+      }
+    }
+  ]
+}

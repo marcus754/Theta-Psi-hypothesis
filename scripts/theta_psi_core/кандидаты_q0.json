@@ -1,0 +1,33 @@
+{
+  "candidates": {
+    "current_theta_psi": {
+      "sectors": [
+        {
+          "name": "theta",
+          "omega": [[0.0, 2.0], [-2.0, 0.0]],
+          "omega0": [[0.0, 1.0], [-1.0, 0.0]]
+        },
+        {
+          "name": "psi",
+          "omega": [[0.0, 2.0], [-2.0, 0.0]],
+          "omega0": [[0.0, 1.0], [-1.0, 0.0]]
+        }
+      ],
+      "all_sectors_connected": false,
+      "quantum_rule_status": "missing",
+      "dimensionless_scale_relation": null
+    },
+    "conditional_strong_candidate": {
+      "sectors": [
+        {
+          "name": "all_reduced_sectors",
+          "omega": [[0.0, 1.0], [-1.0, 0.0]],
+          "omega0": [[0.0, 1.0], [-1.0, 0.0]]
+        }
+      ],
+      "all_sectors_connected": true,
+      "quantum_rule_status": "derived",
+      "dimensionless_scale_relation": "q0/(M_star*L_star)=1/2"
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "4": {
+    "sites": 4,
+    "components": {
+      "a": {
+        "sites": 4,
+        "assembly_rank": 3,
+        "assembly_dimension": 4,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 5.551115123125783e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "R": {
+        "sites": 4,
+        "assembly_rank": 3,
+        "assembly_dimension": 4,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 5.551115123125783e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "s": {
+        "sites": 4,
+        "assembly_rank": 3,
+        "assembly_dimension": 4,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 5.551115123125783e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      }
+    },
+    "all_components_invertible": false,
+    "checkerboard_mode_present": true,
+    "interpretation": "при чётном числе узлов чередующаяся реберная мода не видна узловым импульсам",
+    "limitations": [
+      "периодическое кольцо",
+      "анализ относится к линейной сборке импульсов, не к полной алгебре связей",
+      "удаление checkerboard-моды требует изменения схемы или дополнительных связей"
+    ]
+  },
+  "6": {
+    "sites": 6,
+    "components": {
+      "a": {
+        "sites": 6,
+        "assembly_rank": 5,
+        "assembly_dimension": 6,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 9.700834001127472e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "R": {
+        "sites": 6,
+        "assembly_rank": 5,
+        "assembly_dimension": 6,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 9.700834001127472e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "s": {
+        "sites": 6,
+        "assembly_rank": 5,
+        "assembly_dimension": 6,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 9.700834001127472e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      }
+    },
+    "all_components_invertible": false,
+    "checkerboard_mode_present": true,
+    "interpretation": "при чётном числе узлов чередующаяся реберная мода не видна узловым импульсам",
+    "limitations": [
+      "периодическое кольцо",
+      "анализ относится к линейной сборке импульсов, не к полной алгебре связей",
+      "удаление checkerboard-моды требует изменения схемы или дополнительных связей"
+    ]
+  },
+  "8": {
+    "sites": 8,
+    "components": {
+      "a": {
+        "sites": 8,
+        "assembly_rank": 7,
+        "assembly_dimension": 8,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 8.088567489053774e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "R": {
+        "sites": 8,
+        "assembly_rank": 7,
+        "assembly_dimension": 8,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 8.088567489053774e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "s": {
+        "sites": 8,
+        "assembly_rank": 7,
+        "assembly_dimension": 8,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 8.088567489053774e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      }
+    },
+    "all_components_invertible": false,
+    "checkerboard_mode_present": true,
+    "interpretation": "при чётном числе узлов чередующаяся реберная мода не видна узловым импульсам",
+    "limitations": [
+      "периодическое кольцо",
+      "анализ относится к линейной сборке импульсов, не к полной алгебре связей",
+      "удаление checkerboard-моды требует изменения схемы или дополнительных связей"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "components": {
+      "a": {
+        "sites": 16,
+        "assembly_rank": 15,
+        "assembly_dimension": 16,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 1.4842844766139273e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "R": {
+        "sites": 16,
+        "assembly_rank": 15,
+        "assembly_dimension": 16,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 1.4842844766139273e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      },
+      "s": {
+        "sites": 16,
+        "assembly_rank": 15,
+        "assembly_dimension": 16,
+        "rank_deficiency": 1,
+        "minimum_singular_value": 1.4842844766139273e-17,
+        "checkerboard_null_residual": 0.0,
+        "invertible": false,
+        "status": "node_edge_map_checkerboard_singular"
+      }
+    },
+    "all_components_invertible": false,
+    "checkerboard_mode_present": true,
+    "interpretation": "при чётном числе узлов чередующаяся реберная мода не видна узловым импульсам",
+    "limitations": [
+      "периодическое кольцо",
+      "анализ относится к линейной сборке импульсов, не к полной алгебре связей",
+      "удаление checkerboard-моды требует изменения схемы или дополнительных связей"
+    ]
+  }
+}

@@ -2,9 +2,8 @@
 """
 Primary strong-field summary for the Θ–Ψ compact branch.
 
-The point of this module is to keep the theory-facing strong-field claim
-minimal: finite surface redshift, finite delay, and no true horizon on the
-physical strong-field branch.
+This module checks finite sampled redshift/delay proxies.  It does not prove
+the global absence of an event horizon.
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ class StrongFieldPrimarySummary:
     n_peak: float
     z_surface: float
     delay_proxy: float
-    ok_no_horizon: bool
+    ok_finite_local_branch: bool
     classification: str
 
 
@@ -56,7 +55,7 @@ def summarize_strongfield_primary(
         kappa_refr=float(kappa_refr),
     )
     prof = solve_compact_star_profile(params)
-    ok_no_horizon = bool(prof["ok_no_horizon"])
+    ok_finite_local_branch = bool(prof["ok_finite_local_branch"])
     return StrongFieldPrimarySummary(
         theta_c=float(theta_c),
         m2=float(m2),
@@ -64,6 +63,10 @@ def summarize_strongfield_primary(
         n_peak=float(prof["n_peak"]),
         z_surface=float(prof["z_surface"]),
         delay_proxy=float(prof["delay_proxy"]),
-        ok_no_horizon=ok_no_horizon,
-        classification="compact_no_horizon" if ok_no_horizon else "pathological_or_horizon",
+        ok_finite_local_branch=ok_finite_local_branch,
+        classification=(
+            "finite_local_clock_branch"
+            if ok_finite_local_branch
+            else "invalid_or_degenerate_local_branch"
+        ),
     )

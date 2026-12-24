@@ -1,0 +1,50 @@
+{
+  "8": {
+    "sites": 8,
+    "legendre_residual": 0.0,
+    "kinetic_hessian_rank": 24,
+    "kinetic_hessian_dimension": 24,
+    "shift_constraint_value": -7.411051485430676,
+    "lapse_hamiltonian_value": 853.4432395231811,
+    "regular_legendre_map": true,
+    "checkerboard_deficiency": 0,
+    "status": "staggered_hamiltonian_derived",
+    "limitations": [
+      "импульсы и инверсия получены численно",
+      "shift-зависимая часть ещё не разложена в локальные реберные плотности аналитически",
+      "полевая алгебра связей требует отдельной проверки"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "legendre_residual": 0.0,
+    "kinetic_hessian_rank": 48,
+    "kinetic_hessian_dimension": 48,
+    "shift_constraint_value": -7.373682890057921,
+    "lapse_hamiltonian_value": 659.1248288642744,
+    "regular_legendre_map": true,
+    "checkerboard_deficiency": 0,
+    "status": "staggered_hamiltonian_derived",
+    "limitations": [
+      "импульсы и инверсия получены численно",
+      "shift-зависимая часть ещё не разложена в локальные реберные плотности аналитически",
+      "полевая алгебра связей требует отдельной проверки"
+    ]
+  },
+  "32": {
+    "sites": 32,
+    "legendre_residual": 0.0,
+    "kinetic_hessian_rank": 96,
+    "kinetic_hessian_dimension": 96,
+    "shift_constraint_value": -14.847812969983806,
+    "lapse_hamiltonian_value": 3960.6761651441066,
+    "regular_legendre_map": true,
+    "checkerboard_deficiency": 0,
+    "status": "staggered_hamiltonian_derived",
+    "limitations": [
+      "импульсы и инверсия получены численно",
+      "shift-зависимая часть ещё не разложена в локальные реберные плотности аналитически",
+      "полевая алгебра связей требует отдельной проверки"
+    ]
+  }
+}

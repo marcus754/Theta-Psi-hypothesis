@@ -2,21 +2,22 @@
 """
 Stationary spherically-symmetric compact-star closure for the Θ–Ψ branch.
 
-We solve a minimal variational radial system for theta(r) and psi(r) built from
+The independent clock coordinate is
 
-    L_stat = 1/2 * I_grad - U(theta, psi) + alpha * F(J_refr),
-    I_grad = theta'^2 + w_psi * psi'^2,
-    J_refr = Phi_eff(theta) * I_grad,
+    chi = sqrt(3) * ln(theta/theta_scale),  theta > 0.
 
-with the stationary potential
+The radial functional is written in the same variables as the equations:
 
-    U(theta, psi)
-      = 1/2*m2*theta^2 + 1/4*lam*theta^4
-      - 1/2*m2*psi^2 + 1/2*c_tp*lam*theta^2*psi^2.
+    L_stat = 1/2 * I_grad - U(chi, psi) + alpha * F(J_refr),
+    I_grad = chi'^2 + w_psi * psi'^2,
+    J_refr = Phi_eff * I_grad,  Phi_eff = -chi/sqrt(3),
 
-The Euler-Lagrange equations are written in quasilinear 2x2 form and solved
-locally for (theta'', psi''). This keeps the public API stable while moving
-the strong-field closure away from the old one-field n(theta) ansatz.
+    U = 1/2*m2*chi^2 + g*chi*psi^2
+        + 1/2*V0*psi^2 + 1/4*lambda_R*psi^4,
+
+where the public compatibility parameters identify V0=m2, lambda_R=lam
+and g=theta_psi_coupling*lam. The equations are therefore derived in chi,
+not obtained by replacing theta by chi in the old polynomial potential.
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from dataclasses import dataclass
 import math
 from typing import Dict, List, Iterable
 
-from theory.optical_metric import refractive_index_from_refractive_invariant, phi_eff_from_theta_eff
+from theory.optical_metric import refractive_index_from_refractive_invariant
 from theory.refractive_sector import (
     f_v1,
     f_v1_with_scale,
@@ -35,7 +36,8 @@ from theory.refractive_sector import (
 
 @dataclass
 class CompactStarParams:
-    theta_c: float = 2.0
+    # Compact branch is on the canonical slowing side theta < theta_scale.
+    theta_c: float = 0.5
     m2: float = 1.0
     lam: float = 0.1
     r_max: float = 20.0
@@ -49,29 +51,25 @@ class CompactStarParams:
     kappa_refr: float = 1.0
 
 
-def _phi_eff_prime(theta: float, theta_scale: float) -> float:
-    eps = 1e-12
-    scale = max(float(theta_scale), eps)
-    x = float(theta) / scale
-    denom = math.sqrt(x * x + eps * eps)
-    return (x / max(denom, eps)) / scale
-
-
-def _potential_partials(theta: float, psi: float, m2: float, lam: float, theta_psi_coupling: float) -> tuple[float, float]:
-    """Return dU/dtheta and dU/dpsi for the stationary two-field potential."""
-    u_theta = (
-        m2 * theta
-        + lam * theta * theta * theta
-        + theta_psi_coupling * lam * theta * psi * psi
-    )
-    u_psi = -m2 * psi + theta_psi_coupling * lam * theta * theta * psi
-    return u_theta, u_psi
+def _potential_partials(
+    chi: float,
+    psi: float,
+    m2: float,
+    lam: float,
+    theta_psi_coupling: float,
+    _theta_scale: float,
+) -> tuple[float, float]:
+    """Return dU/dχ and dU/dpsi for the logarithmic potential."""
+    g_chi = theta_psi_coupling * lam
+    u_chi = m2 * chi + g_chi * psi * psi
+    u_psi = m2 * psi + 2.0 * g_chi * chi * psi + lam * psi**3
+    return u_chi, u_psi
 
 
 def _rhs_coupled(
     r: float,
-    theta: float,
-    theta_prime: float,
+    chi: float,
+    chi_prime: float,
     psi: float,
     psi_prime: float,
     m2: float,
@@ -82,31 +80,36 @@ def _rhs_coupled(
     refractive_j_star: float,
     theta_scale: float,
 ) -> tuple[float, float, float, float]:
-    # theta' = theta_prime, psi' = psi_prime
+    # The independent clock variable is chi; theta is reconstructed positive.
+    if (not all(math.isfinite(float(v)) for v in (chi, chi_prime, psi, psi_prime))
+            or abs(float(chi)) > 100.0 or abs(float(psi)) > 100.0):
+        raise ValueError("stationary logarithmic branch left the finite working domain")
     rr = r if r > 1e-8 else 1e-8
-    dtheta = theta_prime
+    dchi = chi_prime
     dpsi = psi_prime
     wpsi = max(float(psi_grad_weight), 1e-12)
     alpha = float(refractive_strength)
-    i_grad = max(0.0, theta_prime * theta_prime + wpsi * psi_prime * psi_prime)
-    phi_eff = phi_eff_from_theta_eff(theta, theta_scale=theta_scale)
+    i_grad = max(0.0, chi_prime * chi_prime + wpsi * psi_prime * psi_prime)
+    phi_eff = -float(chi) / math.sqrt(3.0)
     j_refr = phi_eff * i_grad
     fprime = f_v1_prime_with_scale(j_refr, j_star=refractive_j_star)
     fdouble = f_v1_double_prime_with_scale(j_refr, j_star=refractive_j_star)
-    phi_prime = _phi_eff_prime(theta, theta_scale)
+    phi_prime = -1.0 / math.sqrt(3.0)
     a = max(1.0 + 2.0 * alpha * phi_eff * fprime, 1e-8)
     a_theta = 2.0 * alpha * phi_prime * (fprime + phi_eff * i_grad * fdouble)
-    a_theta_prime = 4.0 * alpha * phi_eff * phi_eff * fdouble * theta_prime
+    a_theta_prime = 4.0 * alpha * phi_eff * phi_eff * fdouble * chi_prime
     a_psi_prime = 4.0 * alpha * phi_eff * phi_eff * fdouble * wpsi * psi_prime
-    u_theta, u_psi = _potential_partials(theta, psi, m2, lam, theta_psi_coupling)
+    u_theta, u_psi = _potential_partials(
+        chi, psi, m2, lam, theta_psi_coupling, theta_scale
+    )
 
-    m11 = a + a_theta_prime * theta_prime
-    m12 = a_psi_prime * theta_prime
+    m11 = a + a_theta_prime * chi_prime
+    m12 = a_psi_prime * chi_prime
     m21 = a_theta_prime * wpsi * psi_prime
     m22 = wpsi * (a + a_psi_prime * psi_prime)
 
-    rhs1 = -(a_theta * theta_prime * theta_prime + 2.0 * a * theta_prime / rr + u_theta - alpha * fprime * phi_prime * i_grad)
-    rhs2 = -(a_theta * wpsi * theta_prime * psi_prime + 2.0 * a * wpsi * psi_prime / rr + u_psi)
+    rhs1 = -(a_theta * chi_prime * chi_prime + 2.0 * a * chi_prime / rr + u_theta - alpha * fprime * phi_prime * i_grad)
+    rhs2 = -(a_theta * wpsi * chi_prime * psi_prime + 2.0 * a * wpsi * psi_prime / rr + u_psi)
 
     det = m11 * m22 - m12 * m21
     if abs(det) < 1e-10:
@@ -116,20 +119,43 @@ def _rhs_coupled(
     else:
         dtheta_prime = (rhs1 * m22 - rhs2 * m12) / det
         dpsi_prime = (m11 * rhs2 - m21 * rhs1) / det
-    return dtheta, dtheta_prime, dpsi, dpsi_prime
+    return dchi, dtheta_prime, dpsi, dpsi_prime
 
 def solve_compact_star_profile(p: CompactStarParams) -> Dict[str, List[float] | float | bool]:
+    if p.theta_c <= 0.0 or p.theta_scale <= 0.0:
+        raise ValueError("compact clock branch requires theta_c>0 and theta_scale>0")
+    if p.theta_c > p.theta_scale:
+        # The opposite branch is not silently mapped to the slowing branch.
+        # Return a rejected profile so parameter scans can record the reason.
+        return {
+            "r": [0.0], "theta": [float(p.theta_c)], "theta_prime": [0.0],
+            "psi": [0.0], "psi_prime": [0.0], "phi_eff": [float(-math.log(p.theta_c / p.theta_scale))],
+            "i_grad": [0.0], "j_refr": [0.0], "f_refr": [0.0], "n": [0.0],
+            "z_surface": -1.0, "delay_proxy": 0.0, "n_peak": 0.0,
+            "finite_profile": False, "theta_positive": True, "n_finite": False,
+            "asymptotic_theta_error": math.inf, "asymptotic_theta_ok": False,
+            "energy_integral": math.inf, "finite_energy": False,
+            "outgoing_characteristic_proxy": False, "stationary_branch_ok": False,
+            "ok_finite_local_branch": False,
+        }
+    # The primary branch is the slowing branch: 0 < theta_c <= theta_scale.
+    # Do not reflect or otherwise reinterpret a value on the opposite branch.
+    theta_c_phys = float(p.theta_c)
     nsteps = max(2, int(p.r_max / p.dr))
     r: List[float] = [0.0]
-    theta: List[float] = [p.theta_c]
-    theta_prime: List[float] = [0.0]
-    psi: List[float] = [max(float(p.psi_core_scale) * max(abs(float(p.theta_c)), float(p.theta_scale)), 1e-9)]
+    chi: List[float] = [math.sqrt(3.0) * math.log(theta_c_phys / p.theta_scale)]
+    chi_prime: List[float] = [0.0]
+    psi: List[float] = [max(
+        float(p.psi_core_scale)
+        * abs(theta_c_phys - float(p.theta_scale)),
+        1e-9,
+    )]
     psi_prime: List[float] = [0.0]
 
     for i in range(nsteps):
         ri = r[-1]
-        ti = theta[-1]
-        thi = theta_prime[-1]
+        ti = chi[-1]
+        thi = chi_prime[-1]
         pi = psi[-1]
         ppi = psi_prime[-1]
         h = p.dr
@@ -188,15 +214,17 @@ def solve_compact_star_profile(p: CompactStarParams) -> Dict[str, List[float] | 
         r_next = ri + h
 
         r.append(r_next)
-        theta.append(t_next)
-        theta_prime.append(thp_next)
+        chi.append(t_next)
+        chi_prime.append(thp_next)
         psi.append(max(p_next, 0.0))
         psi_prime.append(pp_next)
 
-    phi_eff = [phi_eff_from_theta_eff(ti, theta_scale=p.theta_scale) for ti in theta]
+    theta = [p.theta_scale * math.exp(ci / math.sqrt(3.0)) for ci in chi]
+    theta_prime = [ti * ci / math.sqrt(3.0) for ti, ci in zip(theta, chi_prime)]
+    phi_eff = [-ci / math.sqrt(3.0) for ci in chi]
     i_grad = [
         max(0.0, vi * vi + float(p.psi_grad_weight) * wi * wi)
-        for vi, wi in zip(theta_prime, psi_prime)
+        for vi, wi in zip(chi_prime, psi_prime)
     ]
     j_refr = [ph * ig for ph, ig in zip(phi_eff, i_grad)]
     f_refr = [f_v1_with_scale(jv, j_star=p.refractive_j_star) for jv in j_refr]
@@ -210,6 +238,34 @@ def solve_compact_star_profile(p: CompactStarParams) -> Dict[str, List[float] | 
     delay = 0.0
     for i in range(1, len(r)):
         delay += 0.5 * ((nvals[i - 1] - 1.0) + (nvals[i] - 1.0)) * (r[i] - r[i - 1])
+
+    finite_profile = all(
+        math.isfinite(float(v))
+        for seq in (theta, theta_prime, psi, psi_prime, phi_eff, i_grad, j_refr, nvals)
+        for v in seq
+    )
+    theta_positive = all(float(v) > 0.0 for v in theta) if finite_profile else False
+    n_finite = all(float(v) >= 1.0 and math.isfinite(float(v)) for v in nvals) if finite_profile else False
+    asymptotic_theta_error = abs(float(theta[-1]) - float(p.theta_scale)) if finite_profile else math.inf
+    asymptotic_theta_ok = asymptotic_theta_error <= max(0.1 * abs(float(p.theta_scale)), 5.0 * float(p.dr))
+    g_chi = float(p.theta_psi_coupling) * float(p.lam)
+    energy_density = [
+        0.5 * chp * chp
+        + 0.5 * float(p.psi_grad_weight) * psp * psp
+        + 0.5 * float(p.m2) * ch * ch
+        + g_chi * ch * ps * ps
+        + 0.5 * float(p.m2) * ps * ps
+        + 0.25 * float(p.lam) * ps**4
+        for ch, chp, ps, psp in zip(chi, chi_prime, psi, psi_prime)
+    ] if finite_profile else []
+    energy_integral = 0.0
+    if energy_density:
+        for i in range(1, len(r)):
+            shell_prev = 4.0 * math.pi * r[i - 1] ** 2 * energy_density[i - 1]
+            shell_now = 4.0 * math.pi * r[i] ** 2 * energy_density[i]
+            energy_integral += 0.5 * (shell_prev + shell_now) * (r[i] - r[i - 1])
+    finite_energy = math.isfinite(energy_integral)
+    outgoing_characteristic_proxy = n_finite and all(float(v) > 0.0 for v in nvals)
 
     return {
         "r": r,
@@ -225,7 +281,30 @@ def solve_compact_star_profile(p: CompactStarParams) -> Dict[str, List[float] | 
         "z_surface": z_surface,
         "delay_proxy": delay,
         "n_peak": n_peak,
-        "ok_no_horizon": bool(math.isfinite(n_peak) and n_peak >= 1.0),
+        "finite_profile": finite_profile,
+        "theta_positive": theta_positive,
+        "n_finite": n_finite,
+        "asymptotic_theta_error": asymptotic_theta_error,
+        "asymptotic_theta_ok": asymptotic_theta_ok,
+        "energy_integral": energy_integral,
+        "finite_energy": finite_energy,
+        "outgoing_characteristic_proxy": outgoing_characteristic_proxy,
+        "stationary_branch_ok": bool(
+            finite_profile
+            and theta_positive
+            and n_finite
+            and asymptotic_theta_ok
+            and finite_energy
+            and outgoing_characteristic_proxy
+        ),
+        "ok_finite_local_branch": bool(
+            finite_profile
+            and theta_positive
+            and n_finite
+            and finite_energy
+            and outgoing_characteristic_proxy
+        ),
+        "criterion_scope": "finite_local_stationary_branch",
     }
 
 
@@ -259,7 +338,7 @@ def scan_compact_star_grid(
                         "z_surface": float(out["z_surface"]),
                         "delay_proxy": float(out["delay_proxy"]),
                         "n_peak": float(out["n_peak"]),
-                        "ok_no_horizon": bool(out["ok_no_horizon"]),
+                        "ok_finite_local_branch": bool(out["ok_finite_local_branch"]),
                     }
                 )
     return rows

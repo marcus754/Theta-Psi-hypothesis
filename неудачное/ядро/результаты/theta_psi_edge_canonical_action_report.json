@@ -1,0 +1,46 @@
+{
+  "4": {
+    "sites": 4,
+    "legendre_residual": 1.1368683772161603e-13,
+    "canonical_pairs": 12,
+    "status": "independent_edge_canonical_action",
+    "limitations": [
+      "реберные переменные пока не связаны с узловыми полями отдельным constraint-мостом",
+      "центральная периодическая производная",
+      "алгебра связей требует отдельного теста"
+    ]
+  },
+  "6": {
+    "sites": 6,
+    "legendre_residual": 2.2737367544323206e-13,
+    "canonical_pairs": 18,
+    "status": "independent_edge_canonical_action",
+    "limitations": [
+      "реберные переменные пока не связаны с узловыми полями отдельным constraint-мостом",
+      "центральная периодическая производная",
+      "алгебра связей требует отдельного теста"
+    ]
+  },
+  "8": {
+    "sites": 8,
+    "legendre_residual": 0.0,
+    "canonical_pairs": 24,
+    "status": "independent_edge_canonical_action",
+    "limitations": [
+      "реберные переменные пока не связаны с узловыми полями отдельным constraint-мостом",
+      "центральная периодическая производная",
+      "алгебра связей требует отдельного теста"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "legendre_residual": 0.0,
+    "canonical_pairs": 48,
+    "status": "independent_edge_canonical_action",
+    "limitations": [
+      "реберные переменные пока не связаны с узловыми полями отдельным constraint-мостом",
+      "центральная периодическая производная",
+      "алгебра связей требует отдельного теста"
+    ]
+  }
+}

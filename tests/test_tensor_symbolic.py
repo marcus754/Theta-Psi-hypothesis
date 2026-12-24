@@ -178,7 +178,7 @@ class TestWeakField:
         n_weak = wf['n_weak']
         Phi_eff = wf['Phi_eff']
         
-        # Should contain ln(θ/θ_0)
+        # Should contain ln(θ_0/θ) on the slowing branch
         assert 'log' in str(Phi_eff)
     
     def test_gr_matching(self):

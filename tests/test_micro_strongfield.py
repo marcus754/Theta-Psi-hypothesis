@@ -16,10 +16,10 @@ def test_micro_strongfield_primary_ledger_is_theory_only():
     assert "n_strong" in d
     assert "z_surface" in d
     assert "delay_proxy" in d
-    assert d["ok_no_horizon"] == 1
-    assert "compact_no_horizon" in str(d["classification"])
-    assert "finite_redshift_finite_delay_no_horizon" in str(d["single_consequence"])
-    assert "derived_microphysics_strongfield_theory" in str(d["status"])
+    assert d["global_horizon_status"] == sp.Symbol("not_established")
+    assert d["classification"] == sp.Symbol("finite_local_response_proxy")
+    assert d["single_consequence"] == sp.Symbol("finite_local_response_for_finite_R_micro")
+    assert d["status"] == sp.Symbol("diagnostic_microphysics_strongfield_proxy")
     assert "benchmark_point" not in d
 
 
@@ -27,24 +27,24 @@ def test_micro_strongfield_primary_bridge_returns_single_consequence():
     d = micro_to_strongfield_primary_bridge()
     assert "strongfield_primary_observables" in d
     assert "strongfield_primary_consequence" in d
-    assert d["strongfield_primary_keys"] == ("z_surface", "delay_proxy", "ok_no_horizon")
+    assert d["strongfield_primary_keys"] == ("z_surface", "delay_proxy", "global_horizon_status")
     obs = d["strongfield_primary_observables"]
     assert obs["z_surface"] == d["z_surface"]
     assert obs["delay_proxy"] == d["delay_proxy"]
     assert obs["n_peak"] == d["n_strong"]
-    assert obs["ok_no_horizon"] == 1
+    assert obs["global_horizon_status"] == sp.Symbol("not_established")
     assert "J_refr_micro" in d
     assert "n_strong" in d
     consequence = d["strongfield_primary_consequence"]
-    assert consequence["finite_redshift"] == 1
-    assert consequence["finite_delay"] == 1
-    assert consequence["no_horizon"] == 1
-    assert "derived_microphysics_strongfield_bridge" in str(d["status"])
+    assert consequence["finite_redshift"] == sp.Symbol("conditional_on_finite_R_micro")
+    assert consequence["finite_delay"] == sp.Symbol("requires_integrable_finite_profile")
+    assert consequence["global_horizon_status"] == sp.Symbol("not_established")
+    assert d["status"] == sp.Symbol("conditional_local_strongfield_indicators")
 
 
-def test_strongfield_branch_closure_pins_horizonless_criteria():
+def test_strongfield_branch_closure_pins_finite_branch_criteria():
     d = strongfield_branch_closure_ledger()
-    assert d["status"] == sp.Symbol("strongfield_branch_closed")
+    assert d["status"] == sp.Symbol("strongfield_branch_open_contract")
     assert d["closure_scope"] == sp.Symbol("stationary_strongfield_branch_only")
     assert d["dynamic_collapse_closed"] == 0
     assert d["closure_chain"] == (
@@ -58,15 +58,8 @@ def test_strongfield_branch_closure_pins_horizonless_criteria():
         "falsification_criteria",
     )
 
-    criteria = d["horizonless_criteria"]
-    assert criteria["theta_positive"] == 1
-    assert criteria["n_finite"] == 1
-    assert criteria["finite_redshift"] == 1
-    assert criteria["finite_delay"] == 1
-    assert criteria["outgoing_characteristic_exists"] == 1
-    assert criteria["finite_energy"] == 1
-    assert criteria["radial_operator_elliptic"] == 1
-    assert criteria["regular_center"] == 1
+    criteria = d["finite_branch_criteria"]
+    assert all(value == sp.Symbol("required_not_verified") for value in criteria.values())
 
     bc = d["stationary_boundary_conditions"]
     assert bc["theta_eff_prime_center"] == 0
@@ -95,9 +88,9 @@ def test_strongfield_branch_closure_pins_horizonless_criteria():
 
 def test_dynamic_collapse_closure_contract_pins_evolution_criteria():
     d = dynamic_collapse_closure_ledger()
-    assert d["status"] == sp.Symbol("dynamic_collapse_closed")
-    assert d["closure_scope"] == sp.Symbol("dynamic_collapse_ledger_contract")
-    assert d["dynamic_collapse_closed"] == 1
+    assert d["status"] == sp.Symbol("dynamic_collapse_open")
+    assert d["closure_scope"] == sp.Symbol("dynamic_collapse_open_requirements")
+    assert d["dynamic_collapse_closed"] == 0
     assert d["requires_numeric_pde_implementation"] == 1
     assert d["closure_chain"] == (
         "finite_energy_initial_data",
@@ -110,14 +103,7 @@ def test_dynamic_collapse_closure_contract_pins_evolution_criteria():
     )
 
     criteria = d["dynamic_criteria"]
-    assert criteria["initial_finite_energy"] == 1
-    assert criteria["theta_eff_positive_all_t"] == 1
-    assert criteria["n_finite_all_t"] == 1
-    assert criteria["energy_finite_all_t"] == 1
-    assert criteria["no_blow_up_before_branch_decision"] == 1
-    assert criteria["outgoing_characteristic_exists_all_t"] == 1
-    assert criteria["hyperbolic_evolution_operator"] == 1
-    assert criteria["stationary_or_dispersive_outcome"] == 1
+    assert all(value == sp.Symbol("required_not_verified") for value in criteria.values())
 
     outcomes = d["branch_outcomes"]
     assert outcomes["settle_to_stationary_branch"] == sp.Symbol("allowed")

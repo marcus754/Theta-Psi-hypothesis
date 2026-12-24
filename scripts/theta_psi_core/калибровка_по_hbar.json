@@ -1,0 +1,14 @@
+{
+  "candidates": {
+    "matching_defect": {
+      "dimensionless_action_shape": 2.0,
+      "defect_action_shape": 2.0,
+      "omega": 3.0
+    },
+    "other_observable": {
+      "dimensionless_action_shape": 2.0,
+      "defect_action_shape": 3.0,
+      "omega": 3.0
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "branches": [
+    {
+      "name": "derived_common_q0",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "one_form_matrix": [[0.0, -1.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, -1.0], [0.0, 0.0, 1.0, 0.0]]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "one_form_matrix": [[0.0, -1.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, -1.0], [0.0, 0.0, 1.0, 0.0]]
+        }
+      ]
+    },
+    {
+      "name": "derived_different_q0",
+      "sectors": [
+        {
+          "name": "theta",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "one_form_matrix": [[0.0, -1.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, -1.0], [0.0, 0.0, 1.0, 0.0]]
+        },
+        {
+          "name": "psi",
+          "velocity_coefficients": [1.0, 0.0],
+          "hamiltonian_diagonal": [1.0, 0.0, 0.0, 0.0],
+          "one_form_matrix": [[0.0, -2.0, 0.0, 0.0], [2.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, -2.0], [0.0, 0.0, 2.0, 0.0]]
+        }
+      ]
+    }
+  ]
+}

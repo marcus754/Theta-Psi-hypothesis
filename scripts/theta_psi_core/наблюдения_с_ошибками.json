@@ -1,0 +1,20 @@
+{
+  "candidates": {
+    "complete_synthetic_data": {
+      "hbar": {"value": 1.054571817e-34, "sigma": 1e-38},
+      "vacuum_amplitude": {"value": 1.0, "sigma": 0.01},
+      "radial_mass": {"value": 2.0, "sigma": 0.02},
+      "defect_size": {"value": 2.0, "sigma": 0.02},
+      "defect_energy": {"value": 1.054571817, "sigma": 0.01},
+      "symplectic_scale": {"value": 5e-35, "sigma": 1e-37}
+    },
+    "incomplete_data": {
+      "hbar": {"value": 1.054571817e-34, "sigma": 1e-38},
+      "vacuum_amplitude": {"value": 1.0, "sigma": 0.01},
+      "radial_mass": {"value": 2.0, "sigma": 0.02},
+      "defect_size": {"value": 2.0, "sigma": 0.02},
+      "defect_energy": null,
+      "symplectic_scale": null
+    }
+  }
+}

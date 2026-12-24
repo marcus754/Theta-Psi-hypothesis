@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Standard FRW background components.
+Theta–Psi background components.
 
-The helper functions below keep track of the usual radiation + matter + Λ
-content and expose utilities that operate purely on the scale factor `a`.
+The physical background contains ordinary baryons and radiation only. Dark
+matter and a cosmological-constant component are not part of this model;
+the remaining expansion is supplied by the Theta–Psi fields.
 
 Units: all quantities are assumed to be in a consistent system where the
 Friedmann equation reads `H^2 = ρ_tot / 3` (e.g. reduced Planck units with
@@ -22,27 +23,24 @@ class Omegas:
     """
     Background density parameters at `a = 1`.
 
-    Parameters are given as fractional energy densities.  Separate baryon and
-    cold-matter pieces are allowed for future bookkeeping, but for the simple
-    functions below only their sum matters.
+    Parameters are given as fractional energy densities. `Omega_b` denotes
+    ordinary matter; the Theta–Psi energy is added by the field integrator.
     """
 
     H0: float = 1.0                     # dimensionless H0 in the chosen unit system (user must convert if needed)
     Omega_r: float = 8.4e-5             # effective radiation today (photons + neutrinos)
-    Omega_b: float = 0.049              # baryons
-    Omega_c: float = 0.251              # cold dark matter
-    Omega_L: float = 0.7                # cosmological constant / dark energy
+    Omega_b: float = 0.049              # ordinary baryons
 
     @property
     def Omega_m(self) -> float:
-        return self.Omega_b + self.Omega_c
+        return self.Omega_b
 
 
 def E2(a: float, om: Omegas) -> float:
     """Return E(a)^2 = H(a)^2 / H0^2 for the given scale factor."""
     am3 = a ** -3
     am4 = a ** -4
-    return om.Omega_r * am4 + om.Omega_m * am3 + om.Omega_L
+    return om.Omega_r * am4 + om.Omega_m * am3
 
 
 def H_of_a(a: float, om: Omegas) -> float:
@@ -58,11 +56,6 @@ def rho_r(a: float, om: Omegas) -> float:
 def rho_m(a: float, om: Omegas) -> float:
     """Matter energy density ρ_m(a) (baryons + cold matter)."""
     return 3.0 * (om.H0 ** 2) * om.Omega_m * (a ** -3)
-
-
-def rho_L(a: float, om: Omegas) -> float:
-    """Vacuum energy density ρ_Λ(a) (independent of a)."""
-    return 3.0 * (om.H0 ** 2) * om.Omega_L
 
 
 # ---------------------------------------------------------------------------
@@ -87,13 +80,13 @@ def H0_from_km_s_Mpc(H0_km_s_Mpc: float) -> float:
     return H0_per_s * _T_REDUCED_PLANCK_S
 
 
-def omegas_from_km_s_Mpc(H0_km_s_Mpc: float = 70.0, *, Omega_r: float = 8.4e-5, Omega_b: float = 0.049, Omega_c: float = 0.251, Omega_L: float = 0.7) -> Omegas:
+def omegas_from_km_s_Mpc(H0_km_s_Mpc: float = 70.0, *, Omega_r: float = 8.4e-5, Omega_b: float = 0.049) -> Omegas:
     """
     Factory returning `Omegas` with H0 converted from km/s/Mpc to the
     dimensionless units used in this module (8πG=1, c=1).
 
     Example:
-        om = omegas_from_km_s_Mpc(70.0)  # close to ΛCDM defaults
+        om = omegas_from_km_s_Mpc(70.0)
     """
     H0_dimless = H0_from_km_s_Mpc(H0_km_s_Mpc)
-    return Omegas(H0=H0_dimless, Omega_r=Omega_r, Omega_b=Omega_b, Omega_c=Omega_c, Omega_L=Omega_L)
+    return Omegas(H0=H0_dimless, Omega_r=Omega_r, Omega_b=Omega_b)

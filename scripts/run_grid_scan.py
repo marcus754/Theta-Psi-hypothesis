@@ -54,7 +54,7 @@ class ScanConfig:
     rk45: bool = False
     lnN: bool = False
     use_health: bool = False
-    check_no_horizon: bool = False
+    check_finite_branch: bool = False
     theta_scale: float = 1.0
     # Phase charge of complex Ψ; Q=0 reduces to real-amplitude case
     Q: float = 0.0
@@ -119,14 +119,14 @@ def scan_point(gamma: float, V0: float, cfg: ScanConfig) -> dict:
             cutoff=cfg.cutoff,
             strict_first_principles=True,
             gravM=adm_opts.get("gravM", False),
-            check_no_horizon=cfg.check_no_horizon,
+            check_finite_branch=cfg.check_finite_branch,
             theta_scale=cfg.theta_scale,
         )
         ok_lin = hres["ok_linear"]
         ok_sub = hres["ok_sub"]
         ok_cutoff = hres["ok_cutoff"]
-        ok_no_horizon = hres.get("ok_no_horizon", True)
-        ok_n_bounds = ok_no_horizon
+        ok_finite_local_branch = hres.get("ok_finite_local_branch", True)
+        ok_n_bounds = ok_finite_local_branch
         ok = hres["ok"]
     else:
         # Legacy path
@@ -205,8 +205,8 @@ def scan_point(gamma: float, V0: float, cfg: ScanConfig) -> dict:
             if not fk_ok:
                 ok_sub = False
         ok_cutoff = cutoff_ok(theta, theta_dot, gamma, cfg.cutoff)
-        ok_no_horizon = True
-        ok_n_bounds = ok_no_horizon
+        ok_finite_local_branch = True
+        ok_n_bounds = ok_finite_local_branch
         ok = ok_lin and ok_sub and ok_cutoff
 
     theta_star = math.sqrt(3.0) / abs(gamma) if gamma != 0.0 else float("inf")
@@ -220,7 +220,7 @@ def scan_point(gamma: float, V0: float, cfg: ScanConfig) -> dict:
         "ok_sub": ok_sub,
         "ok_cutoff": ok_cutoff,
         "ok_n_bounds": ok_n_bounds,
-        "ok_no_horizon": ok_no_horizon,
+        "ok_finite_local_branch": ok_finite_local_branch,
         "H_end": H_list[-1],
         "theta_end": theta[-1],
         "theta_ratio_max": max(abs(th) for th in theta) / theta_star,
@@ -268,7 +268,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--rk45", action="store_true", help="Use adaptive RK45 for background evolution")
     parser.add_argument("--lnN", action="store_true", help="Integrate background over N=ln a (step is ΔN)")
     parser.add_argument("--health", action="store_true", help="Use unified health checks (aggregated vetoes)")
-    parser.add_argument("--check_no_horizon", action="store_true", help="Enable explicit finite-branch no-horizon check")
+    parser.add_argument("--check_finite_branch", action="store_true", help="Enable the sampled finite-local-branch check")
     parser.add_argument("--theta_scale", type=float, default=1.0, help="Scale for finite n(theta) profile")
     parser.add_argument("--adm", action="store_true", help="Use ADM 3×3 superluminality check (θ,R,φ)")
     parser.add_argument("--adm-strict", action="store_true", help="Use strict σ-model elimination (luminal G=K, k^0 mass corrections)")
@@ -309,7 +309,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     cfg.rk45 = args.rk45
     cfg.lnN = args.lnN
     cfg.use_health = args.health
-    cfg.check_no_horizon = args.check_no_horizon
+    cfg.check_finite_branch = args.check_finite_branch
     cfg.theta_scale = args.theta_scale
     # Attach ADM choices to cfg to avoid globals
     cfg._adm = {

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Minimal helpers for the refractive sector L_refr = M_*^4 F(J_refr).
+Исторические функции прежнего преломляющего сектора L_refr=M_*^4 F(J_refr).
 
 The canonical normalized representative is
 
@@ -9,10 +9,8 @@ The canonical normalized representative is
 which satisfies
     F(0)=0, F'(J)>0, F''(J)<=0, F(+inf)=1.
 
-Any explicit scale `J_*` is a diagnostic normalization choice that can be
-absorbed into the definition of `J_refr`. The current action derives the
-argument `J_refr` and admissibility constraints on `F`, but not the remaining
-shape beyond those constraints.
+Текущее единое действие не содержит J_refr и F. Функции оставлены для
+воспроизводимости прежних расчётов.
 """
 from __future__ import annotations
 

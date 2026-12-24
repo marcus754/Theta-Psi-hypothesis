@@ -1,0 +1,23 @@
+{
+  "continuum_candidate": {
+    "covariant_spatial_kinetics": true,
+    "metric_depends_on_field_velocities": false,
+    "boundary_terms_included": true
+  },
+  "reduction_card": {
+    "sectors": [
+      {
+        "name": "theta_physical_pair",
+        "omega": [[0, 2], [-2, 0]],
+        "constraints": [],
+        "physical_basis": [[1, 0], [0, 1]]
+      },
+      {
+        "name": "psi_physical_pair",
+        "omega": [[0, 2], [-2, 0]],
+        "constraints": [],
+        "physical_basis": [[1, 0], [0, 1]]
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "8": {
+    "sites": 8,
+    "target_sites": 12,
+    "constraint_residual": 0.023859623017704834,
+    "actual_brackets": [
+      0.0,
+      0.6692698787385257,
+      -6.1650333438301175e-06
+    ],
+    "expected_brackets": [
+      0.0,
+      -5.7981215411613764e-05,
+      0.0
+    ],
+    "mixed_bracket_defect": 0.6693278599539373,
+    "max_defect": 0.6693278599539373,
+    "status": "dealiased_smeared_algebra_diagnostic",
+    "limitations": [
+      "периодическая Fourier-схема",
+      "3/2-dealiasing проверяет только выбранные нелинейные произведения",
+      "аналитическое непрерывное замыкание не выведено"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "target_sites": 24,
+    "constraint_residual": 0.0001125621188646786,
+    "actual_brackets": [
+      0.0,
+      0.33466483077494524,
+      2.534892760988291e-10
+    ],
+    "expected_brackets": [
+      0.0,
+      -1.2579414920181728e-09,
+      0.0
+    ],
+    "mixed_bracket_defect": 0.3346648320328867,
+    "max_defect": 0.3346648320328867,
+    "status": "dealiased_smeared_algebra_diagnostic",
+    "limitations": [
+      "периодическая Fourier-схема",
+      "3/2-dealiasing проверяет только выбранные нелинейные произведения",
+      "аналитическое непрерывное замыкание не выведено"
+    ]
+  },
+  "32": {
+    "sites": 32,
+    "target_sites": 48,
+    "constraint_residual": 1.7573069222009963e-08,
+    "actual_brackets": [
+      0.0,
+      0.1673324155946595,
+      -8.206844980550195e-11
+    ],
+    "expected_brackets": [
+      0.0,
+      7.121473260550476e-17,
+      0.0
+    ],
+    "mixed_bracket_defect": 0.16733241559465942,
+    "max_defect": 0.16733241559465942,
+    "status": "dealiased_smeared_algebra_diagnostic",
+    "limitations": [
+      "периодическая Fourier-схема",
+      "3/2-dealiasing проверяет только выбранные нелинейные произведения",
+      "аналитическое непрерывное замыкание не выведено"
+    ]
+  },
+  "64": {
+    "sites": 64,
+    "target_sites": 96,
+    "constraint_residual": 2.942091015256665e-15,
+    "actual_brackets": [
+      0.0,
+      0.08366620824287406,
+      5.12448681224945e-10
+    ],
+    "expected_brackets": [
+      0.0,
+      4.097556404831716e-17,
+      0.0
+    ],
+    "mixed_bracket_defect": 0.08366620824287402,
+    "max_defect": 0.08366620824287402,
+    "status": "dealiased_smeared_algebra_diagnostic",
+    "limitations": [
+      "периодическая Fourier-схема",
+      "3/2-dealiasing проверяет только выбранные нелинейные произведения",
+      "аналитическое непрерывное замыкание не выведено"
+    ]
+  }
+}

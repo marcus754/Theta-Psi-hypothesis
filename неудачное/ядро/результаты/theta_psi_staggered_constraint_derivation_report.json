@@ -1,0 +1,23 @@
+{
+  "edge_kinematic_momenta": {
+    "P_a_edge": "-12*a_e*u_a/N",
+    "P_R_edge": "a_e**3*u_R/N",
+    "P_s_edge": "Z*a_e**3*u_s/N"
+  },
+  "edge_shift_constraint": "grad_R*p_R_e + grad_a*p_a_e + grad_s*p_s_e",
+  "shift_variation": "a_e**3*(-2*Z*grad_s*(-beta*grad_s + u_s) - 2*grad_R*(-beta*grad_R + u_R))/(2*N) + 12*a_e*grad_a*(-beta*grad_a + u_a)/N",
+  "shift_variation_identity": true,
+  "edge_kinetic_hamiltonian": "a_e*(Z*a_e**2*u_s**2 + a_e**2*u_R**2 - 12*u_a**2)/(2*N)",
+  "node_momentum_assembly": "p_q[i] = dx/2 times (P_q_edge[i-1] + P_q_edge[i])",
+  "node_lapse_constraint_assembly": "H[i] = 1/2 times (H_edge[i-1] + H_edge[i])",
+  "primary_constraints": [
+    "P_N[i] = 0",
+    "P_beta[edge] = 0"
+  ],
+  "status": "staggered_edge_constraints_analytically_derived",
+  "limitations": [
+    "формулы выведены для реберной кинетической части",
+    "обратное решение реберных импульсов через узловые импульсы может быть сингулярным на checkerboard-модах",
+    "замыкание собранных узловых связей ещё требует отдельного вывода"
+  ]
+}

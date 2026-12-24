@@ -18,13 +18,18 @@ For spherically symmetric static configurations:
     ds² = n²(r) dt² - dr² - r²(dθ² + sin²θ dφ²)
 
 Null geodesics (ds²=0) give photon trajectories.
+
+The public ``compute_eht_observables`` path uses the stationary variational
+profile from ``checks.compact_star``. The analytic profile below remains a
+diagnostic fallback for isolated unit tests and exploratory scans.
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import List, Tuple, Optional, Dict
+from typing import List, Tuple, Optional, Dict, Mapping, Any
 
+from checks.compact_star import CompactStarParams, solve_compact_star_profile
 from theory.optical_metric import diagnostic_refractive_index_from_theta
 
 
@@ -54,6 +59,7 @@ class RayTracingParams:
     r_min: float = 1.0    # Minimum radius (surface)
     r_max: float = 1000.0  # Maximum radius
     n_steps: int = 1000   # Number of integration steps
+    stationary_profile: Optional[Mapping[str, Any]] = None
 
 
 @dataclass
@@ -109,28 +115,33 @@ def theta_profile_schwarzschild_like(
     theta_c: float,
     m2: float,
     lam: float,
+    theta_scale: float = 1.0,
 ) -> float:
     """
     Approximate θ(r) profile for a compact object.
     
     This is a toy model inspired by scalar field configurations:
     
-    θ(r) ≈ θ_c · exp(-m2 · r² / 2) / (1 + lam · r²)
+    θ(r) ≈ θ_scale + (θ_c - θ_scale)
+             · exp(-m2 · r² / 2) / (1 + lam · r²)
     
     For r → 0: θ → θ_c
-    For r → ∞: θ → 0
+    For r → ∞: θ → θ_scale (the vacuum/background value)
     
     Parameters:
     - r: radial coordinate (in GM/c² units)
     - theta_c: central field value
     - m2: mass parameter (controls exponential decay)
     - lam: self-interaction (controls power-law tail)
+    - theta_scale: asymptotic background value
     
     Returns:
     - θ(r): field value at radius r
     """
     if r < 0:
         raise ValueError("r must be non-negative")
+    if theta_scale <= 0.0:
+        raise ValueError("theta_scale must be > 0")
     
     # Exponential decay
     exp_factor = math.exp(-m2 * r * r / 2.0)
@@ -138,7 +149,8 @@ def theta_profile_schwarzschild_like(
     # Power-law suppression
     pow_factor = 1.0 / (1.0 + lam * r * r)
     
-    return theta_c * exp_factor * pow_factor
+    profile = exp_factor * pow_factor
+    return theta_scale + (theta_c - theta_scale) * profile
 
 
 def n_of_r(
@@ -148,13 +160,34 @@ def n_of_r(
     lam: float,
     theta_scale: float,
     kappa_wf: float,
+    profile: Optional[Mapping[str, Any]] = None,
 ) -> float:
     """
     Refractive index profile n(r) for a compact object.
 
     Combines θ(r) profile with finite n(θ).
     """
-    theta = theta_profile_schwarzschild_like(r, theta_c, m2, lam)
+    if profile is not None:
+        radii = profile.get("r", [])
+        n_values = profile.get("n", [])
+        if len(radii) != len(n_values) or not radii:
+            raise ValueError("stationary profile must contain matching non-empty r and n arrays")
+        rr = float(r)
+        if rr <= float(radii[0]):
+            return float(n_values[0])
+        if rr >= float(radii[-1]):
+            return float(n_values[-1])
+        for i in range(1, len(radii)):
+            if rr <= float(radii[i]):
+                r0, r1 = float(radii[i - 1]), float(radii[i])
+                n0, n1 = float(n_values[i - 1]), float(n_values[i])
+                weight = (rr - r0) / max(r1 - r0, 1e-15)
+                return n0 + weight * (n1 - n0)
+        return float(n_values[-1])
+
+    theta = theta_profile_schwarzschild_like(
+        r, theta_c, m2, lam, theta_scale=theta_scale
+    )
     return diagnostic_refractive_index_from_theta(
         theta,
         theta_scale=theta_scale,
@@ -191,6 +224,7 @@ def find_photon_sphere(
     r_min: float = 1.0,
     r_max: float = 50.0,
     tol: float = 1e-6,
+    profile: Optional[Mapping[str, Any]] = None,
 ) -> float:
     """
     Find the photon sphere radius (unstable circular orbit).
@@ -202,7 +236,7 @@ def find_photon_sphere(
     phi = (1.0 + math.sqrt(5.0)) / 2.0  # Golden ratio
     
     def V_eff(r: float) -> float:
-        n_r = n_of_r(r, theta_c, m2, lam, theta_scale, kappa_wf)
+        n_r = n_of_r(r, theta_c, m2, lam, theta_scale, kappa_wf, profile=profile)
         return effective_potential(1.0, r, n_r)
     
     # Golden section search
@@ -245,7 +279,8 @@ def trace_ray(
     # Use Newton-Raphson iteration
     def f(r: float) -> float:
         n_r = n_of_r(r, params.theta_c, params.m2, params.lam,
-                     params.theta_scale, params.kappa_wf)
+                     params.theta_scale, params.kappa_wf,
+                     profile=params.stationary_profile)
         return 1.0 / (n_r ** 2 * r ** 2) - 1.0 / (b ** 2)
     
     def df_dr(r: float, h: float = 1e-8) -> float:
@@ -271,9 +306,11 @@ def trace_ray(
     if hit_surface:
         # Ray hits the surface - compute redshift
         n_surface = n_of_r(params.r_min, params.theta_c, params.m2, params.lam,
-                          params.theta_scale, params.kappa_wf)
+                          params.theta_scale, params.kappa_wf,
+                          profile=params.stationary_profile)
         n_obs = n_of_r(params.r_obs, params.theta_c, params.m2, params.lam,
-                      params.theta_scale, params.kappa_wf)
+                      params.theta_scale, params.kappa_wf,
+                      profile=params.stationary_profile)
         z_redshift = n_surface / n_obs - 1.0
         
         # Time delay (approximate)
@@ -293,9 +330,11 @@ def trace_ray(
     
     # Redshift for emission at r_min_approach
     n_emit = n_of_r(r_min_approach, params.theta_c, params.m2, params.lam,
-                   params.theta_scale, params.kappa_wf)
+                   params.theta_scale, params.kappa_wf,
+                   profile=params.stationary_profile)
     n_obs = n_of_r(params.r_obs, params.theta_c, params.m2, params.lam,
-                  params.theta_scale, params.kappa_wf)
+                  params.theta_scale, params.kappa_wf,
+                  profile=params.stationary_profile)
     z_redshift = n_emit / n_obs - 1.0
     
     # Time delay
@@ -326,7 +365,8 @@ def compute_deflection_angle(
     
     def integrand(r: float) -> float:
         n_r = n_of_r(r, params.theta_c, params.m2, params.lam,
-                    params.theta_scale, params.kappa_wf)
+                    params.theta_scale, params.kappa_wf,
+                    profile=params.stationary_profile)
         V = effective_potential(b, r, n_r)
         arg = 1.0 / (b ** 2) - V
         if arg <= 0:
@@ -367,7 +407,8 @@ def compute_time_delay(
     for i in range(n_steps):
         r = r_emit + (i + 0.5) * dr
         n_r = n_of_r(r, params.theta_c, params.m2, params.lam,
-                    params.theta_scale, params.kappa_wf)
+                    params.theta_scale, params.kappa_wf,
+                    profile=params.stationary_profile)
         total += (n_r - 1.0)
     
     return total * dr
@@ -392,10 +433,12 @@ def compute_shadow_radius(params: RayTracingParams) -> float:
         params.lam,
         params.theta_scale,
         params.kappa_wf,
+        profile=params.stationary_profile,
     )
 
     n_ps = n_of_r(r_ps, params.theta_c, params.m2, params.lam,
-                 params.theta_scale, params.kappa_wf)
+                 params.theta_scale, params.kappa_wf,
+                 profile=params.stationary_profile)
     
     return r_ps * n_ps
 
@@ -422,9 +465,40 @@ def compute_eht_observables(
     if bridge_coeffs is None:
         bridge_coeffs = {}
     
-    theta_c = bridge_coeffs.get('theta_c_scale', 1.0)
-    m2 = bridge_coeffs.get('m2_scale', 10.0)
+    theta_c = bridge_coeffs.get('theta_c_scale', 0.5)
+    # The canonical slowing branch is 0 < theta_c < theta_scale.
+    theta_c = min(max(float(theta_c), 1e-6), 1.0 - 1e-6)
+    m2 = bridge_coeffs.get('m2_scale', 1.0)
     lam = bridge_coeffs.get('lam_scale', 0.1)
+
+    try:
+        stationary_profile = solve_compact_star_profile(
+            CompactStarParams(
+                theta_c=float(theta_c),
+                m2=float(m2),
+                lam=float(lam),
+                r_max=20.0,
+                dr=0.02,
+                theta_scale=1.0,
+            )
+        )
+    except (ValueError, OverflowError, ZeroDivisionError):
+        # Keep the forward scan total: an unclosed stationary branch is a
+        # diagnostic fallback, never a canonical successful solution.
+        radii = [0.02 * i for i in range(1001)]
+        nvals = [
+            diagnostic_refractive_index_from_theta(
+                theta_profile_schwarzschild_like(r, theta_c, m2, lam),
+                theta_scale=1.0, kappa_wf=2.0, profile="asinh"
+            )
+            for r in radii
+        ]
+        stationary_profile = {
+            "r": radii,
+            "n": nvals,
+            "stationary_branch_ok": False,
+            "diagnostic_fallback": True,
+        }
     
     # Set up ray tracing parameters
     params = RayTracingParams(
@@ -434,6 +508,7 @@ def compute_eht_observables(
         theta_c=theta_c,
         m2=m2,
         lam=lam,
+        stationary_profile=stationary_profile,
     )
     
     # Compute shadow radius
@@ -444,9 +519,11 @@ def compute_eht_observables(
     
     # Surface redshift
     n_surface = n_of_r(params.r_min, theta_c, m2, lam,
-                       params.theta_scale, params.kappa_wf)
+                       params.theta_scale, params.kappa_wf,
+                       profile=stationary_profile)
     n_obs = n_of_r(params.r_obs, theta_c, m2, lam,
-                   params.theta_scale, params.kappa_wf)
+                   params.theta_scale, params.kappa_wf,
+                   profile=stationary_profile)
     z_surface = n_surface / n_obs - 1.0
     
     # Time delay proxy

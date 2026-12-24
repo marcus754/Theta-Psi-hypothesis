@@ -19,6 +19,7 @@ def test_static_vacuum_profile_is_monotone_and_finite():
         )
     )
     assert prof["monotone_theta"]
-    assert prof["ok_no_horizon"]
+    assert prof["ok_finite_local_branch"]
+    assert prof["criterion_scope"] == "local_only_not_global_horizon_proof"
     assert prof["z_edge"] >= 0.0
     assert prof["delay_proxy"] >= 0.0

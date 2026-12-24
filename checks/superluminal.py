@@ -157,6 +157,10 @@ def finite_k_stable_along_traj(
     R_dot_list = None,
     Hdot_list = None,
     adm_strict: bool = False,
+    mchi2: float = 0.0,
+    g_chi_psi: float = 0.0,
+    lambda_R: float = 0.0,
+    theta0: float = 1.0,
 ) -> bool:
     """Check ω^2(k) > 0 for all modes on a small k-grid along a trajectory."""
     import numpy as np
@@ -193,6 +197,10 @@ def finite_k_stable_along_traj(
                 theta_dot=thd,
                 R_dot=Rd,
                 Hdot=Hdi,
+                mchi2=mchi2,
+                g_chi_psi=g_chi_psi,
+                lambda_R=lambda_R,
+                theta0=theta0,
             )
             if not (st["no_ghost"] and st["no_tachyon"]):
                 return False

@@ -1,17 +1,17 @@
 
 """
-FRW integrator for the Θ–Ψ model — robust & stable version
+Исторический интегратор прежней фоновой модели Θ–Ψ.
 - Canonical sign for R:  +½ Ṙ² - ½ V0 R²
-- Variable transform to eliminate the pole at 1 - γ² θ² / 3 = 0:
-    θ = (√3 / γ) * tanh x      (regularization variable only)
-    θ̇ = (√3 / γ) * sech²(x) * ẋ
-- Dynamics in x:
-    ẍ + 3H ẋ = ẋ² ( 2 tanh x + coth x )
-    (derived from θ̈ + 3H θ̇ = θ̇² / [ θ (1 - γ² θ² / 3) ])
+- The positive logarithmic coordinate χ is the physical regularized variable.
+  The x interface is retained only for compatibility with older callers.
 - Background H(t) may be supplied by user; default H ≡ 0 for testing.
 
 Integrator: adaptive Runge–Kutta Cash–Karp (RK45 embedded)
-with step-size control. No artificial caps are imposed on x; the tanh-map is a coordinate regularization, not a physical constraint.
+with step-size control. No artificial caps are imposed on x, but the tanh map
+itself selects the bounded branch 0 < theta_eff < sqrt(3)/abs(gamma).  It is not
+a coordinate chart of every positive theta_eff. Действующее однородное
+сокращение находится в background.unified_symbolic и пока не имеет численного
+космологического интегратора.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import math
 import csv
 
 from background.frw_symbolic import (
+    chi_from_theta,
     theta_from_x as _theta_from_x,
     theta_dot_from_x as _theta_dot_from_x,
     x_eom_rhs,
@@ -29,11 +30,16 @@ SQRT3 = math.sqrt(3.0)
 
 # Model parameters container
 class Params:
-    def __init__(self, gamma: float, V0: float, H_of_t: Optional[Callable[[float], float]] = None):
-        assert gamma != 0.0, "gamma must be non-zero"
+    def __init__(self, gamma: float, V0: float, H_of_t: Optional[Callable[[float], float]] = None,
+                 *, mchi2: float = 1.0, g_chi_psi: float = 0.1,
+                 lambda_R: float = 1.0, theta0: float = 1.0):
         assert V0 >= 0.0, "V0 must be ≥ 0"
         self.gamma = float(gamma)
         self.V0 = float(V0)
+        self.mchi2 = float(mchi2)
+        self.g_chi_psi = float(g_chi_psi)
+        self.lambda_R = float(lambda_R)
+        self.theta0 = float(theta0)
         self.H_of_t = H_of_t or (lambda t: 0.0)
 
     @property
@@ -59,10 +65,13 @@ def rhs(t: float, y: List[float], p: Params) -> List[float]:
     x, xdot, R, Rdot = unpack_state(y, p)
     H = p.H_of_t(t)
 
-    xddot = x_eom_rhs(x, xdot, H, p.gamma)
+    xddot = x_eom_rhs(x, xdot, H, p.gamma, R=R, theta0=p.theta0,
+                      mchi2=p.mchi2, g_chi_psi=p.g_chi_psi)
 
     # R: R̈ + 3H Ṙ = - V0 R   (canonical sign)
-    Rddot = -3.0*H*Rdot - p.V0*R
+    chi = chi_from_theta(_theta_from_x(x, p.gamma), p.theta0)
+    Rddot = (-3.0 * H * Rdot - p.V0 * R
+             - 2.0 * p.g_chi_psi * chi * R - p.lambda_R * R**3)
 
     return [xdot, xddot, Rdot, Rddot]
 
@@ -71,15 +80,20 @@ def rhs_theta(t: float, y: list[float], p: Params) -> list[float]:
     """
     Direct evolution in (theta, thetadot, R, Rdot) without x-regularization.
 
-    Equation (first principles):
-        θ̈ + 3H θ̇ = θ̇² / [ θ (1 - γ² θ² / 3) ].
-    R remains canonical: R̈ + 3H Ṙ + V0 R = 0.
+        Equation from the logarithmic potential in the θ coordinate.
     """
     theta, thetadot, R, Rdot = y
     H = p.H_of_t(t)
-    denom = (1.0 - (p.gamma * p.gamma) * (theta * theta) / 3.0)
-    thetaddot = -3.0 * H * thetadot + (thetadot * thetadot) / (theta * denom)
-    Rddot = -3.0 * H * Rdot - p.V0 * R
+    if theta <= 0.0:
+        raise ValueError("theta must stay positive")
+    chi = chi_from_theta(theta, p.theta0)
+    K = 3.0 / (theta * theta) + p.gamma * p.gamma
+    u_theta = math.sqrt(3.0) * (p.mchi2 * chi + p.g_chi_psi * R * R) / theta
+    thetaddot = (-3.0 * H * K * thetadot
+                 + 3.0 * thetadot * thetadot / (theta**3)
+                 - u_theta) / K
+    Rddot = (-3.0 * H * Rdot - p.V0 * R
+             - 2.0 * p.g_chi_psi * chi * R - p.lambda_R * R**3)
     return [thetadot, thetaddot, Rdot, Rddot]
 
 
@@ -165,8 +179,8 @@ def integrate_theta(
     """
     Adaptive RK45 integration in (theta, thetadot, R, Rdot) directly.
 
-    This variant imposes no coordinate regularization. Any divergence near
-    1 - γ² θ² / 3 → 0 arises dynamically from the equation itself.
+    This variant imposes no bounded x-parametrization and also supports
+    gamma=0. Positivity theta>0 is checked by the equation evaluator.
     """
     t = t0
     h = (h0 if t1>=t0 else -abs(h0))

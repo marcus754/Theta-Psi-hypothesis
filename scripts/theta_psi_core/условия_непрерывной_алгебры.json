@@ -1,0 +1,22 @@
+{
+  "candidates": {
+    "covariant_mixing": {
+      "scalar_potential": "lambda/4*(R^2-v^2)^2 + m_s^2*s^2/2 + g*R*s",
+      "covariant_spatial_kinetics": true,
+      "metric_depends_on_field_velocities": false,
+      "boundary_terms_included": false
+    },
+    "with_boundaries": {
+      "scalar_potential": "lambda/4*(R^2-v^2)^2 + m_s^2*s^2/2 + g*R*s",
+      "covariant_spatial_kinetics": true,
+      "metric_depends_on_field_velocities": false,
+      "boundary_terms_included": true
+    },
+    "velocity_dependent_metric": {
+      "scalar_potential": "lambda/4*(R^2-v^2)^2 + g*R*s",
+      "covariant_spatial_kinetics": true,
+      "metric_depends_on_field_velocities": true,
+      "boundary_terms_included": true
+    }
+  }
+}

@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Theory-only strong-field consequence for the Θ–Ψ basis.
+"""Исторические сильнополевые показатели прежнего местного анзаца Θ–Ψ.
 
 The reduction is deliberately minimal and does not depend on `checks/*`.
-It maps the derived micro layer to one strong-field consequence:
-finite redshift, finite delay, and no true horizon on the compact branch.
+It maps the working micro layer to finite local response proxies.  Global
+horizon claims require a solved causal evolution and are not encoded as facts.
+Текущая сферическая ветвь находится в theory.unified_static.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from theory.micro_action import micro_action_ledger, micro_derivation_ledger
 
 
 def micro_strongfield_primary_ledger() -> Dict[str, sp.Expr]:
-    """Return the theory-only strong-field consequence derived from the Θ–Ψ basis."""
+    """Return diagnostic strong-field response proxies from the working layer."""
     micro = micro_derivation_ledger()
     micro_action = micro_action_ledger()
     canonical = canonical_action_ledger()
@@ -36,15 +37,15 @@ def micro_strongfield_primary_ledger() -> Dict[str, sp.Expr]:
         "n_strong": n_strong,
         "z_surface": z_surface,
         "delay_proxy": delay_proxy,
-        "ok_no_horizon": sp.Integer(1),
-        "classification": sp.Symbol("compact_no_horizon"),
-        "single_consequence": sp.Symbol("finite_redshift_finite_delay_no_horizon"),
-        "status": sp.Symbol("derived_microphysics_strongfield_theory"),
+        "global_horizon_status": sp.Symbol("not_established"),
+        "classification": sp.Symbol("finite_local_response_proxy"),
+        "single_consequence": sp.Symbol("finite_local_response_for_finite_R_micro"),
+        "status": sp.Symbol("diagnostic_microphysics_strongfield_proxy"),
     }
 
 
 def micro_to_strongfield_primary_bridge() -> Dict[str, sp.Expr]:
-    """Return the single strong-field consequence derived from the Θ–Ψ basis."""
+    """Return conditional local indicators of the chosen response ansatz."""
     led = micro_strongfield_primary_ledger()
     return {
         **led,
@@ -52,16 +53,16 @@ def micro_to_strongfield_primary_bridge() -> Dict[str, sp.Expr]:
             "z_surface": led["z_surface"],
             "delay_proxy": led["delay_proxy"],
             "n_peak": led["n_strong"],
-            "ok_no_horizon": led["ok_no_horizon"],
+            "global_horizon_status": led["global_horizon_status"],
         },
         "strongfield_primary_consequence": {
-            "finite_redshift": sp.Integer(1),
-            "finite_delay": sp.Integer(1),
-            "no_horizon": sp.Integer(1),
+            "finite_redshift": sp.Symbol("conditional_on_finite_R_micro"),
+            "finite_delay": sp.Symbol("requires_integrable_finite_profile"),
+            "global_horizon_status": sp.Symbol("not_established"),
             "classification": led["classification"],
         },
-        "strongfield_primary_keys": ("z_surface", "delay_proxy", "ok_no_horizon"),
-        "status": sp.Symbol("derived_microphysics_strongfield_bridge"),
+        "strongfield_primary_keys": ("z_surface", "delay_proxy", "global_horizon_status"),
+        "status": sp.Symbol("conditional_local_strongfield_indicators"),
     }
 
 
@@ -81,15 +82,16 @@ def strongfield_branch_closure_ledger() -> Dict[str, sp.Expr]:
     finite_energy_integral = sp.Symbol("integral_4pi_r2_rho_dr", finite=True, real=True)
     outgoing_characteristic = sp.Symbol("outgoing_characteristic_exists")
 
-    horizonless_criteria = {
-        "theta_positive": sp.Integer(1),
-        "n_finite": sp.Integer(1),
-        "finite_redshift": sp.Integer(1),
-        "finite_delay": sp.Integer(1),
-        "outgoing_characteristic_exists": sp.Integer(1),
-        "finite_energy": sp.Integer(1),
-        "radial_operator_elliptic": sp.Integer(1),
-        "regular_center": sp.Integer(1),
+    required = sp.Symbol("required_not_verified")
+    finite_branch_criteria = {
+        "theta_positive": required,
+        "n_finite": required,
+        "finite_redshift": required,
+        "finite_delay": required,
+        "outgoing_characteristic_exists": required,
+        "finite_energy": required,
+        "radial_operator_elliptic": required,
+        "regular_center": required,
     }
     stationary_boundary_conditions = {
         "theta_eff_center_positive": theta_eff > 0,
@@ -129,24 +131,19 @@ def strongfield_branch_closure_ledger() -> Dict[str, sp.Expr]:
         "radial_matrix": radial_matrix,
         "finite_energy_integral": finite_energy_integral,
         "outgoing_characteristic": outgoing_characteristic,
-        "horizonless_criteria": horizonless_criteria,
+        "finite_branch_criteria": finite_branch_criteria,
         "stationary_boundary_conditions": stationary_boundary_conditions,
         "forward_observable_map": forward_observable_map,
         "falsification_criteria": falsification_criteria,
         "closure_chain": closure_chain,
         "closure_scope": sp.Symbol("stationary_strongfield_branch_only"),
         "dynamic_collapse_closed": sp.Integer(0),
-        "status": sp.Symbol("strongfield_branch_closed"),
+        "status": sp.Symbol("strongfield_branch_open_contract"),
     }
 
 
 def dynamic_collapse_closure_ledger() -> Dict[str, sp.Expr]:
-    """Return the canonical dynamic-collapse closure contract.
-
-    This is a theory ledger: it closes what the Θ–Ψ canon requires from a
-    collapse evolution. A numerical PDE solver is an implementation of this
-    contract, not an extra ontology.
-    """
+    """Return requirements for the still-open collapse calculation."""
     stationary = strongfield_branch_closure_ledger()
     t = sp.Symbol("t", real=True)
     r = sp.Symbol("r", nonnegative=True, real=True)
@@ -167,15 +164,16 @@ def dynamic_collapse_closure_ledger() -> Dict[str, sp.Expr]:
         "theta_min": theta_min,
         "n_max": n_max,
     }
+    required = sp.Symbol("required_not_verified")
     dynamic_criteria = {
-        "initial_finite_energy": sp.Integer(1),
-        "theta_eff_positive_all_t": sp.Integer(1),
-        "n_finite_all_t": sp.Integer(1),
-        "energy_finite_all_t": sp.Integer(1),
-        "no_blow_up_before_branch_decision": sp.Integer(1),
-        "outgoing_characteristic_exists_all_t": sp.Integer(1),
-        "hyperbolic_evolution_operator": sp.Integer(1),
-        "stationary_or_dispersive_outcome": sp.Integer(1),
+        "initial_finite_energy": required,
+        "theta_eff_positive_all_t": required,
+        "n_finite_all_t": required,
+        "energy_finite_all_t": required,
+        "no_blow_up_before_branch_decision": required,
+        "outgoing_characteristic_exists_all_t": required,
+        "hyperbolic_evolution_operator": required,
+        "stationary_or_dispersive_outcome": required,
     }
     branch_outcomes = {
         "settle_to_stationary_branch": sp.Symbol("allowed"),
@@ -209,10 +207,10 @@ def dynamic_collapse_closure_ledger() -> Dict[str, sp.Expr]:
         "branch_outcomes": branch_outcomes,
         "monitored_quantities": monitored_quantities,
         "closure_chain": closure_chain,
-        "closure_scope": sp.Symbol("dynamic_collapse_ledger_contract"),
-        "dynamic_collapse_closed": sp.Integer(1),
+        "closure_scope": sp.Symbol("dynamic_collapse_open_requirements"),
+        "dynamic_collapse_closed": sp.Integer(0),
         "requires_numeric_pde_implementation": sp.Integer(1),
-        "status": sp.Symbol("dynamic_collapse_closed"),
+        "status": sp.Symbol("dynamic_collapse_open"),
     }
 
 

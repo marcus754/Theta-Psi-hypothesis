@@ -1,0 +1,40 @@
+{
+  "observations": {
+    "hbar_CODATA": {
+      "value": 1.054571817e-34,
+      "unit": "J s",
+      "uncertainty": "exact in SI definition",
+      "source": "https://physics.nist.gov/cuu/pdf/all.pdf",
+      "source_type": "CODATA/NIST",
+      "model_mapping": "calibrates q0 only",
+      "mapping_status": "not_derived"
+    },
+    "gw_speed_difference_GW170817": {
+      "value": [-3.0e-15, 7.0e-16],
+      "unit": "(v_GW-c)/c",
+      "uncertainty": "published interval",
+      "source": "https://arxiv.org/abs/1710.05834",
+      "source_type": "LIGO/Virgo/Fermi/INTEGRAL primary paper",
+      "model_mapping": "constrains tensor principal symbol",
+      "mapping_status": "not_derived"
+    },
+    "ppn_gamma_Cassini": {
+      "value": 2.1e-5,
+      "uncertainty": 2.3e-5,
+      "unit": "gamma-1",
+      "source": "https://doi.org/10.1038/35093000",
+      "source_type": "primary Cassini measurement",
+      "model_mapping": "constrains weak-field metric response",
+      "mapping_status": "not_derived"
+    },
+    "gw_extra_polarization_limits": {
+      "value": {"tensor": 5.6e-8, "vector": 6.4e-8, "scalar": 1.1e-7},
+      "unit": "Omega_0 at 25 Hz",
+      "uncertainty": "95 percent credibility under stated priors",
+      "source": "https://dcc.ligo.org/LIGO-P1700369/public",
+      "source_type": "LIGO/Virgo analysis",
+      "model_mapping": "constrains extra polarization energy, not directly c2/c4",
+      "mapping_status": "not_derived"
+    }
+  }
+}

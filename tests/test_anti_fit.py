@@ -31,7 +31,7 @@ def test_anti_fit_ledger_keeps_fixed_physics_explicit():
         "epsG*": 0,
         "alpha_k2*": 0,
     }
-    assert fixed["matter_response_ratio"] == "n^2 = Z_s/Z_t"
+    assert fixed["matter_response_ratio"] == "n^2 = Z_t/Z_s"
     assert fixed["epr_correlation_rule"] == "E(a,b) = -a dot b"
 
 

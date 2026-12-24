@@ -8,7 +8,7 @@ from theory.micro_action import (
     micro_measure_derivation_ledger,
     propagation_law_closure_ledger,
     micro_response_derivation_ledger,
-    micro_symbol_audit,
+    micro_symbol_statuses,
     micro_to_reduced_bridge_ledger,
     micro_to_covariant_bridge_ledger,
     micro_to_strongfield_primary_bridge,
@@ -20,7 +20,7 @@ def test_micro_action_ledger_contains_local_blocks():
     d = micro_action_ledger()
     for key in (
         "theta_eff",
-        "chi",
+        "varphi",
         "R_micro",
         "R_micro_definition",
         "A_Theta",
@@ -59,21 +59,22 @@ def test_micro_response_derivation_ledger_is_minimal_and_positive():
     assert d["axioms"]["even_quadratic_order"] == 1
     assert d["axioms"]["positive_semidefinite"] == 1
     assert d["axioms"]["rotational_invariance"] == 1
-    assert d["axioms"]["minimal_independent_terms"] == 1
+    assert d["axioms"]["dimensionless_terms"] == 1
     terms = d["terms"]
     assert "delta_theta_sq" in terms
     assert "psi_sq" in terms
-    assert "chi_sq" in terms
-    assert "grad_theta_sq" in terms
-    assert "grad_R_sq" in terms
-    assert "grad_chi_sq" in terms
+    assert "varphi_sq" in terms
+    assert "grad_theta_term" in terms
+    assert "grad_R_term" in terms
+    assert "grad_varphi_term" in terms
     assert "Function(" not in str(d["R_micro_definition"])
     assert "theta_eff" in str(d["R_micro_definition"])
     assert "R" in str(d["R_micro_definition"])
-    assert "chi" in str(d["R_micro_definition"])
+    assert "varphi" in str(d["R_micro_definition"])
+    assert all(name in d for name in ("M_R", "M_varphi", "L_theta", "L_R", "L_varphi"))
 
 
-def test_micro_measure_derivation_ledger_is_derived_normalization():
+def test_micro_measure_ledger_marks_preferred_slicing_as_assumed():
     d = micro_measure_derivation_ledger()
     assert "dt" in d
     assert "d3x" in d
@@ -87,7 +88,7 @@ def test_micro_measure_derivation_ledger_is_derived_normalization():
     assert d["measure_dt_d3x"] == d["product"]
     assert "dt" in str(d["product"])
     assert "d3x" in str(d["product"])
-    assert "derived_micro_measure" in str(d["status"])
+    assert d["status"] == sp.Symbol("assumed_preferred_slicing_measure")
 
 
 def test_micro_action_weak_field_matching_is_unit():
@@ -101,10 +102,16 @@ def test_micro_action_weak_field_matching_is_unit():
     assert "R_micro" not in str(matching["B_Theta"])
 
 
+def test_micro_response_selects_the_slowing_branch():
+    d = micro_action_ledger()
+    response = d["R_micro"]
+    assert sp.simplify(d["n_sq"] - 1).subs(response, 1) > 0
+
+
 def test_micro_action_summary_is_provisional_and_bridges_to_covariant():
     d = micro_action_summary()
     assert "S_micro" in d
-    assert "derived_microphysics" in str(d["status"])
+    assert d["status"] == sp.Symbol("assumed_local_effective_action")
     assert "S_micro" in str(d["bridge_to_covariant"])
     assert "S_cov" in str(d["bridge_to_covariant"])
 
@@ -123,7 +130,7 @@ def test_micro_to_reduced_bridge_ledger_has_explicit_reduction():
     weak = d["weak_field_reduction"]
     assert "grad_ln_theta_sq" in str(weak["L_Theta_micro_weak"])
     assert "grad_R_sq" in str(weak["L_R_micro_weak"])
-    assert "chi_dot_sq" in str(weak["L_matter_micro_weak"])
+    assert "varphi_dot_sq" in str(weak["L_matter_micro_weak"])
     assert weak["n_sq_weak"] == 1
     assert weak["n_weak"] == 1
     targets = d["reduction_targets"]
@@ -158,7 +165,7 @@ def test_micro_derivation_ledger_orders_the_reduction_steps():
     assert d["S_cov_derived"] == covariant["S_cov"]
     assert d["S_matter_completion"] == covariant["S_matter"]
     assert "propagation_law_closure" in d
-    assert d["propagation_law_closure"]["status"] == sp.Symbol("propagation_law_closed")
+    assert d["propagation_law_closure"]["status"] == sp.Symbol("conditional_universal_response_contract")
     assert d["derivation_steps"] == [
         "S_micro",
         "derive_R_micro",
@@ -169,17 +176,17 @@ def test_micro_derivation_ledger_orders_the_reduction_steps():
         "close_propagation_law",
         "S_cov",
     ]
-    assert "derived_microphysics_derivation" in str(d["status"])
+    assert d["status"] == sp.Symbol("conditional_microphysics_matching_ladder")
 
 
 def test_propagation_law_closure_pins_points_1_2_3():
     d = propagation_law_closure_ledger()
-    assert d["status"] == sp.Symbol("propagation_law_closed")
+    assert d["status"] == sp.Symbol("conditional_universal_response_contract")
     assert d["closure_chain"] == (
         "S_micro",
         "R_micro",
         "universal_Z_t_Z_s",
-        "n_sq_equals_Z_s_over_Z_t",
+        "n_sq_equals_Z_t_over_Z_s",
         "g_hat_bookkeeping_only",
         "weak_field_observables",
     )
@@ -209,17 +216,19 @@ def test_propagation_law_closure_pins_points_1_2_3():
     assert "log" in str(weak["n_linear_observable_normalization"])
 
     obs = d["observable_map"]
-    assert "Delta_ln_n" in str(obs["redshift"])
-    assert "integral_n_dl" in str(obs["delay"])
-    assert "grad_perp_ln_n" in str(obs["lensing"])
-    assert "grad_ln_n" in str(obs["probe_acceleration"])
+    assert obs["redshift"] == sp.Symbol("requires_derived_N_t")
+    assert "integral_n_opt_dl" in str(obs["delay"])
+    assert "grad_perp_ln_n_opt" in str(obs["lensing"])
+    assert obs["probe_acceleration"] == sp.Symbol("requires_derived_N_t")
 
 
-def test_vacuum_offset_source_ledger_decouples_absolute_offset():
+def test_vacuum_offset_source_ledger_marks_measure_variation_as_missing():
     d = vacuum_offset_source_ledger()
-    assert d["status"] == sp.Symbol("vacuum_offset_source_map")
-    assert d["additive_constant_decouples"] == 1
-    assert d["source_rule"] == sp.Symbol("source_depends_on_response_not_absolute_offset")
+    assert d["status"] == sp.Symbol("incomplete_vacuum_offset_variation")
+    assert d["coordinate_density_derivatives_zero"] == 1
+    assert d["measure_variation_included"] == 0
+    assert d["additive_constant_decouples"] == sp.Symbol("not_established")
+    assert d["source_rule"] == sp.Symbol("full_source_requires_measure_variation")
     assert set(d["offset_sources"]) == {"theta_eff", "R", "chi", "R_micro"}
     assert all(value == 0 for value in d["offset_sources"].values())
     assert "Lambda_vac_offset" in str(d["absolute_offset_action"])
@@ -241,35 +250,35 @@ def test_micro_to_strongfield_primary_bridge_is_single_consequence():
     assert "strongfield_primary_observables" in d
     assert "strongfield_primary_consequence" in d
     assert "strongfield_primary_keys" in d
-    assert d["strongfield_primary_keys"] == ("z_surface", "delay_proxy", "ok_no_horizon")
+    assert d["strongfield_primary_keys"] == ("z_surface", "delay_proxy", "global_horizon_status")
     obs = d["strongfield_primary_observables"]
     assert "R_micro" in str(obs["z_surface"])
     assert "R_micro" in str(obs["delay_proxy"])
     assert "R_micro" in str(obs["n_peak"])
-    assert obs["ok_no_horizon"] == 1
+    assert obs["global_horizon_status"] == sp.Symbol("not_established")
     assert "J_refr_micro" in d
     assert "n_strong" in d
-    assert "compact_no_horizon" in str(d["classification"])
+    assert d["classification"] == sp.Symbol("finite_local_response_proxy")
     consequence = d["strongfield_primary_consequence"]
-    assert consequence["finite_redshift"] == 1
-    assert consequence["finite_delay"] == 1
-    assert consequence["no_horizon"] == 1
-    assert "derived_microphysics_strongfield_bridge" in str(d["status"])
+    assert consequence["finite_redshift"] == sp.Symbol("conditional_on_finite_R_micro")
+    assert consequence["finite_delay"] == sp.Symbol("requires_integrable_finite_profile")
+    assert consequence["global_horizon_status"] == sp.Symbol("not_established")
+    assert d["status"] == sp.Symbol("conditional_local_strongfield_indicators")
 
 
-def test_micro_symbol_audit_classifies_symbols():
-    audit = micro_symbol_audit()
-    assert audit["theta_eff"]["status"] == sp.Symbol("derived")
-    assert audit["R"]["status"] == sp.Symbol("assumed")
-    assert audit["chi"]["status"] == sp.Symbol("assumed")
-    assert audit["R_micro"]["status"] == sp.Symbol("derived")
-    assert audit["n_sq"]["status"] == sp.Symbol("derived")
-    assert audit["S_red"]["status"] == sp.Symbol("derived")
-    assert audit["S_cov"]["status"] == sp.Symbol("derived")
-    assert audit["finite_redshift"]["status"] == sp.Symbol("diagnostic")
-    assert audit["finite_delay"]["status"] == sp.Symbol("diagnostic")
-    assert audit["ok_no_horizon"]["status"] == sp.Symbol("diagnostic")
-    assert "projection" in str(audit["theta_eff"]["reason"])
-    assert "minimal local quadratic deviation" in str(audit["R_micro"]["reason"])
-    assert audit["measure_dt_d3x"]["status"] == sp.Symbol("derived")
-    assert "preferred-slicing volume form" in str(audit["measure_dt_d3x"]["reason"])
+def test_micro_symbol_statuses_classify_symbols():
+    statuses = micro_symbol_statuses()
+    assert statuses["theta_eff"]["status"] == sp.Symbol("derived")
+    assert statuses["R"]["status"] == sp.Symbol("assumed")
+    assert statuses["chi"]["status"] == sp.Symbol("assumed")
+    assert statuses["R_micro"]["status"] == sp.Symbol("assumed")
+    assert statuses["n_sq"]["status"] == sp.Symbol("conditional")
+    assert statuses["S_red"]["status"] == sp.Symbol("matched")
+    assert statuses["S_cov"]["status"] == sp.Symbol("assumed")
+    assert statuses["finite_redshift"]["status"] == sp.Symbol("diagnostic")
+    assert statuses["finite_delay"]["status"] == sp.Symbol("diagnostic")
+    assert statuses["global_horizon_status"]["status"] == sp.Symbol("diagnostic")
+    assert "projection" in str(statuses["theta_eff"]["reason"])
+    assert "chosen minimal local quadratic response ansatz" in str(statuses["R_micro"]["reason"])
+    assert statuses["measure_dt_d3x"]["status"] == sp.Symbol("assumed")
+    assert "chosen preferred-slicing coordinate measure" in str(statuses["measure_dt_d3x"]["reason"])

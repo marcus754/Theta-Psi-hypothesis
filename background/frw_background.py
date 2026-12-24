@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Background integrator with explicit scale-factor dynamics.
+Исторический интегратор прежней динамики масштабного множителя.
 
 State vector: (a, x, xdot, psi, psidot), где
     a      — масштабный фактор,
-    x      — регуляризованная переменная, x = artanh(γ θ / √3),
+    x      — параметр ограниченной ветви,
+             x = artanh(|γ| θ / √3), x > 0,
     psi    — reduced amplitude representative R of the complex energy sector
              Ψ = R e^{iφ}.
 
-Интегратор использует простой RK4-шаг и суммирует вклад материи, излучения и Λ,
+Интегратор использует простой RK4-шаг и суммирует вклад обычной материи,
+излучения и Theta–Psi-полей,
 заданные в `background.components.Omegas`. Основное предназначение — сканы по
-параметрам и проверка того, что reduced amplitude sector и phase charge не
-портят стандартную космологию.
+параметрам и воспроизводимость прежней фоновой модели. Действующее сокращение
+находится в background.unified_symbolic.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 import math
 
-from background.components import Omegas, rho_m, rho_r, rho_L
+from background.components import Omegas, rho_m, rho_r
 from theory.optical_metric import diagnostic_refractive_index_from_theta
 from background.frw_symbolic import (
     energy_density,
@@ -33,6 +35,12 @@ from background.frw_symbolic import (
 class Params:
     gamma: float = 1.0
     V0: float = 0.1
+    # Potential in the canonical logarithmic clock coordinate
+    # χ = √3 ln(θ/θ0): Uχ = 1/2 mchi2 χ² + gχR² + 1/2 V0R² + λR R⁴/4.
+    mchi2: float = 1.0
+    g_chi_psi: float = 0.1
+    lambda_R: float = 1.0
+    theta0: float = 1.0
     # Conserved phase charge for complex Ψ = R e^{iφ}:
     # Q = a^3 R^2 φ̇. When Q ≠ 0, the amplitude R=psi obeys an extra
     # repulsive term and the energy gets a contribution ½ Q^2/(a^6 R^2).
@@ -46,7 +54,9 @@ class Params:
 def rho_fields(x: float, xdot: float, psi: float, psidot: float, p: Params) -> float:
     theta = theta_from_x(x, p.gamma)
     thetadot = theta_dot_from_x(x, xdot, p.gamma)
-    return energy_density(theta, thetadot, psi, psidot, p.gamma, p.V0)
+    return energy_density(theta, thetadot, psi, psidot, p.gamma, p.V0,
+                          mchi2=p.mchi2, g_chi_psi=p.g_chi_psi,
+                          lambda_R=p.lambda_R, theta0=p.theta0)
 
 
 def H_total(
@@ -64,7 +74,7 @@ def H_total(
         if abs(psi) < 1e-12:
             raise ValueError("R amplitude too small for nonzero Q (divergent phase energy)")
         rhof += 0.5 * (p.Q * p.Q) / (a ** 6 * (psi ** 2))
-    rhot = rhof + rho_m(a, p.omegas) + rho_r(a, p.omegas) + rho_L(a, p.omegas)
+    rhot = rhof + rho_m(a, p.omegas) + rho_r(a, p.omegas)
     if rhot <= 0.0:
         raise ValueError("Total energy density non-positive")
     return math.sqrt(rhot / 3.0)
@@ -159,8 +169,11 @@ def _H2_from_N_state(
     If A >= 3, the system is in a non-physical or ghost regime.
     """
     A = _rho_fields_coeff_H2(x, yN, uN, gamma=p.gamma)
-    rhobg = rho_m(a, p.omegas) + rho_r(a, p.omegas) + rho_L(a, p.omegas)
-    Vterm = 0.5 * p.V0 * (psi * psi)
+    rhobg = rho_m(a, p.omegas) + rho_r(a, p.omegas)
+    theta = theta_from_x(x, p.gamma)
+    chi = math.sqrt(3.0) * math.log(theta / p.theta0)
+    Vterm = (0.5 * p.mchi2 * chi * chi + p.g_chi_psi * chi * psi * psi
+             + 0.5 * p.V0 * psi * psi + 0.25 * p.lambda_R * psi**4)
     phase = 0.0
     if p.Q != 0.0:
         if abs(psi) < 1e-12:
@@ -189,7 +202,7 @@ def _Hdot_from_N_state(
     For fields: (ρ+p)_fields = (γ^2 θ̇^2 + Ṙ^2 + 3 (θ̇/θ)^2) = B H^2, with
     B = uN^2 + 3 s2^2/tanh^2 yN^2 + 3 s2^2 yN^2, where s2 = sech^2 x.
     For phase: (ρ+p)_phase = Q^2/(a^6 psi^2).
-    For matter/radiation/Λ: ρ_m, 4/3 ρ_r, 0 respectively.
+    For ordinary matter/radiation: ρ_m and 4/3 ρ_r respectively.
     """
     s2 = _sech2(x)
     tanh = math.tanh(x)
@@ -257,8 +270,11 @@ def integrate_background_lnN(
         Hdot = _Hdot_from_N_state(a, x, y, psi, u, H, p)
         xdot = y * H
         psidot = u * H
-        xdd = x_eom_rhs(x, xdot, H, p.gamma)
-        psidd = -3.0 * H * psidot - p.V0 * psi
+        xdd = x_eom_rhs(x, xdot, H, p.gamma, R=psi, theta0=p.theta0,
+                        mchi2=p.mchi2, g_chi_psi=p.g_chi_psi)
+        chi = math.sqrt(3.0) * math.log(theta_from_x(x, p.gamma) / p.theta0)
+        psidd = (-3.0 * H * psidot - p.V0 * psi
+                 - 2.0 * p.g_chi_psi * chi * psi - p.lambda_R * psi**3)
         if p.Q != 0.0:
             if abs(psi) < 1e-12:
                 raise ValueError("R amplitude too small for nonzero Q (divergent R-equation)")
@@ -345,9 +361,12 @@ def rhs(
 ) -> Tuple[float, float, float, float, float]:
     a, x, xdot, psi, psidot = y
     H = H_total(a, x, xdot, psi, psidot, p)
-    xdd = x_eom_rhs(x, xdot, H, p.gamma)
+    xdd = x_eom_rhs(x, xdot, H, p.gamma, R=psi, theta0=p.theta0,
+                    mchi2=p.mchi2, g_chi_psi=p.g_chi_psi)
     # Ψ amplitude (R): R̈ + 3H Ṙ - Q^2/(a^6 R^3) + V0 R = 0
-    psidd = -3.0 * H * psidot - p.V0 * psi
+    chi = math.sqrt(3.0) * math.log(theta_from_x(x, p.gamma) / p.theta0)
+    psidd = (-3.0 * H * psidot - p.V0 * psi
+             - 2.0 * p.g_chi_psi * chi * psi - p.lambda_R * psi**3)
     if p.Q != 0.0:
         if abs(psi) < 1e-12:
             raise ValueError("R amplitude too small for nonzero Q (divergent R-equation)")

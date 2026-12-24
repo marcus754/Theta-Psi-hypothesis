@@ -1,0 +1,31 @@
+{
+  "candidates": {
+    "complete_relative_candidate": {
+      "exponents": {"I_psi": 1.0, "I_theta_trace": -1.0, "I_theta_det_root": 0.0},
+      "c_star": 2.0,
+      "quantum_data": {"phase_increment": 2.0, "angular_frequency": 3.0, "detector_phase_increment": 5.0},
+      "sectors": [
+        {"name": "theta", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]},
+        {"name": "psi", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]}
+      ]
+    },
+    "missing_absolute_scale": {
+      "exponents": {"I_psi": 1.0, "I_theta_trace": -1.0, "I_theta_det_root": 0.0},
+      "c_star": null,
+      "quantum_data": {"phase_increment": 2.0, "angular_frequency": 3.0, "detector_phase_increment": 5.0},
+      "sectors": [
+        {"name": "theta", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]},
+        {"name": "psi", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]}
+      ]
+    },
+    "different_sector_invariants": {
+      "exponents": {"I_psi": 1.0, "I_theta_trace": -1.0, "I_theta_det_root": 0.0},
+      "c_star": 2.0,
+      "quantum_data": {"phase_increment": 2.0, "angular_frequency": 3.0, "detector_phase_increment": 5.0},
+      "sectors": [
+        {"name": "theta", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [1.0, 0.0]},
+        {"name": "psi", "theta": [[2.0, 0.0], [0.0, 2.0]], "psi": [2.0, 0.0]}
+      ]
+    }
+  }
+}

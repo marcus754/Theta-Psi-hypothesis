@@ -1,141 +1,298 @@
-# Core (Θ–Ψ)
+# Рабочее ядро Θ–Ψ
 
-Единый рабочий документ: физическое ядро + операционный план + наблюдательные ориентиры.
-смысл.md — авторский манифест и не редактируется.
+## Известные основания с учётом уточнений автора
 
-## 1. Физическое ядро
+Этот раздел фиксирует основания гипотезы. Условия отдельных пробных
+построений ниже не добавляют к ним новых физических требований.
 
-- В качестве двух фундаментальных сущностей в гипотезе принимаются тензорное поле времени Θ_{μν} и энергетический субстрат Ψ.
+1. Θ — само физическое время, представленное тензором. Внешнего физического
+   времени, относительно которого менялось бы Θ, нет.
+2. Ψ — комплексное физическое поле энергии и вещества. Θ задаёт ход
+   процессов Ψ, а Ψ воздействует на Θ. Часы, движение вещества и свет —
+   процессы этой же системы.
+3. Физическое пространство плоское. Метрика описывает неоднородности Θ
+   и их действие на процессы; физической смены мест времени и пространства нет.
+4. Центральная симметрия связывает два пути замедления одного процесса:
+   через движение и через воздействие массы на Θ. Их множители соединяются
+   в \(s_{\rm набл}=s_\Theta\sqrt{1-v^2/c^2}\).
+   Недостижимость нулевого хода при конечной энергии и связанное с ней
+   отсутствие физического горизонта — содержание этой симметрии,
+   а не дополнительные независимые запреты.
+5. Катастрофическое замедление Θ замедляет все процессы Ψ, включая сжатие.
+   Это действие центральной симметрии. Отдельное сопротивление сжатию
+   или рост инерции в качестве дополнительного механизма не введены.
+6. Масса и энергия эквивалентны: \(E=mc^2\). Сжатие само по себе
+   не требует роста полной массы изолированного объекта: могут меняться
+   плотность, распределение Ψ и состояние Θ. Накопление энергии самим
+   временем Θ автором не задано; приписывать ему такой запас нельзя.
+7. ОТО должна получаться как частный случай Θ–Ψ. Ожидаемое расхождение
+   связано с центральной симметрией у предела, где скорость убегания
+   приближается к скорости света. Условия соответствия предстоит вывести.
+8. Неизвестное выводится из этих оснований, обоснованных результатов
+   и наблюдений. Конкретное полное действие и закон сжатия ещё не выведены.
+   Условия выбранного действия, законы энергии и дополнительные сущности
+   нельзя выдавать за уже известные основания.
 
-- Θ_{μν} и Ψ обе первичны, но функционально несимметричны: Θ_{μν} задает структуру причинности и динамики, а в reduced слое динамизируется амплитуда R, являющаяся частью комплексного Ψ = R e^{iφ}.
+## Историческая конструкция
 
-- В полной версии канона Ψ рассматривается как комплексный order parameter Ψ = R e^{iφ}; в FRW-редукции остаётся амплитуда R и возможный фазовый заряд Q = a^3 R^2 \dot φ. В этом смысле |Ψ|^2 естественно читается как плотность амплитуды, а не как отдельная новая сущность.
+Статус: прежний конспект конкретной конструкции. Актуальные основания и
+статусы находятся в [рабочем черновике](../../черновики/рабочая_модель.md)
+и [указателе материалов](STATUS.md). Формулы ниже сохраняются для проверки
+истории построения; полного обоснованного действия Θ–Ψ они не устанавливают.
+Авторский `смысл.md` сохранён без изменений.
 
-- Скаляр θ в расчетах — это редуцированная проекция θ_eff (а не самостоятельная онтология).
+## 1. Исходные сущности
 
-- Операционное определение редукции: θ_eff^2 = Θ_{μν} u^μ u^ν, u^μ u_μ = -1.
+Гипотеза вводит две первичные сущности:
 
-- Каноническое определение Φ_eff: Φ_eff^can = ln(θ_eff/θ_0).
+- положительно определённый тензор времени \(\Theta\);
+- энергетический субстрат \(\Psi\), процессы которого разворачиваются в состоянии \(\Theta\).
 
-- Smooth Φ_eff, используемый в части solver'ов, считается только численной регуляризацией положительной ветви и не 
-вводит новую физику. 
+Метрика пространства-времени не принимается исходным объектом. Причинная форма процессов строится из \(\Theta\) выделением и отражением одного временного направления. Физический выбор этого направления должен определяться состоянием \(\Theta\) и \(\Psi\).
 
-- Канонический режим: FRW/weak-field воспроизводит проверенные локальные наблюдаемые тесты; отличие Θ–Ψ в преломляющем секторе включается через пространственные неоднородности, то есть через I_grad. Weak-field reference checks: GPS, Hafele-Keating, Pound-Rebka, Shapiro, solar redshift, solar deflection, Mercury, Lense-Thirring, binary pulsar timing, LLR, atomic limit, twin-paradox, c_T=1.
+## 2. Главный принцип
 
-- Strong-field reference check: public event-level report on M87*, Sgr A* and GWTC-3 echo-scale. Conservative compact-bound scan remains diagnostic and currently has no allowed points.
+Введём относительный ход процессов, сравниваемых с физическими часами Ψ.
+Дополнительного внешнего физического времени нет. Приведённая ниже
+историческая запись сама по себе не устанавливает физическую привязку
+временного параметра.
 
-- На однородном фоне I_grad=0, поэтому FRW сам по себе не включает преломляющий сектор.
+\[
+s_\Theta=e^{-u},\qquad 0<s_\Theta\le1.
+\]
 
-- Время в гипотезе понимается не как шкала, а как положительный физический объект; допустимая динамика не должна переводить временной режим в нуль или отрицательную ветвь.
+Для движения локализованного состояния Ψ
 
-- Рабочая ветка редуцированного контура реализует этот принцип, в частности, через конечный индекс 1 <= n(θ_eff) < ∞.
+\[
+s_v=\sqrt{1-v^2/c^2}.
+\]
 
-- Weak-field matching зафиксирован как санитарное условие на наблюдаемые: n ≈ 1 + 2 Φ_eff в области слабых неоднородностей.
+Общий ход имеет произведение
 
-- Strong-field включается напрямую через составной инвариант режима J_refr = Φ_eff(θ_eff) I_grad(Θ,Ψ).
+\[
+\boxed{s_{\rm набл}=s_\Theta s_v}.
+\]
 
-- Минимальный стационарный strong-field сектор задается функционалом L_stat = 1/2 I_grad - U(θ,Ψ) + αF(J_refr) и ведет к квазилинейной матричной системе для θ'' и Ψ''.
+Прежнее обозначение \(E_\Theta\) убрано: оно не имело установленного
+физического смысла и могло ошибочно означать запас энергии самого времени.
+Симметрия связывает недостижимость нулевого хода двумя путями;
+отдельный закон накопления энергии в Θ из неё здесь не выведен.
 
-- Единый covariant completion, который покрывает и FRW, и strong-field:
-S_cov = S_red + S_m[g_hat, matter]
+Конечная масса создаёт конечное замедление. Конечная полная энергия сохраняет строго положительный ход процессов. Полная остановка является общей недостижимой границей движения и состояния Θ.
 
-- g и g_hat в этом completion не являются первичными сущностями гипотезы. Они используются как техническая ковариантная запись единого закона распространения процессов в Θ–Ψ-среде. Онтологический базис остается только Θ_{μν} и Ψ.
+## 3. Переменные деформации Θ
 
-- Горизонт не вводится как физический объект Θ–Ψ. В сильном режиме каноническая переменная времени остается на положительной ветви, а наблюдаемый эффект читается как большое, но конечное замедление процессов: конечные n, redshift и delay.
+Разложение относительно опорного положительного тензора:
 
-- Derived microphysics layer, выводимый из базы Θ_{μν}, Ψ, задаёт локальный action S_micro с response-scalar R_micro, выведенным как минимальный локальный quadratic deviation scalar из locality / positivity / weak-field normalization, and with the preferred-slicing measure measure_dt_d3x fixed as derived volume normalization. Matching-правило:
-n^2 = Z_s / Z_t
+\[
+s=e^{-u},\qquad
+X=\frac12\log\!\left[(h^{(0)})^{-1/2}h(h^{(0)})^{-1/2}\right]
+=\sigma I+X_{\rm бс},
+\]
 
-- Рабочий мост читается как S_micro -> S_red -> S_cov; S_red остаётся reduced/covariant completion, а S_micro - derived layer from the Θ_{μν}, Ψ basis.
+\[
+\operatorname{tr}X_{\rm бс}=0,
+\qquad
+Y=-uP_t+X.
+\]
 
-- Algebraic reduction is fixed by R_micro -> 0 and the canonical sector weights, not by free coefficient functions or free potentials.
+Центральная ветвь имеет вид
 
-- Reduction-check: A_Θ, B_Θ, A_Ψ, B_Ψ, Z_t, Z_s -> 1, n -> 1, local quadratic blocks восстанавливаются, heavy modes интегрируются out.
+\[
+\boxed{\sigma=u},\qquad \boxed{s e^\sigma=1}.
+\]
 
-- In code the derived micro layer is pinned to the canonical ledgers: S_red_from_micro = S_red, S_cov_from_micro = S_cov.
+Она связывает замедление процессов с изотропной пространственной деформацией одного тензора Θ. Отклонение от неё обозначается
 
-- Ordered derivation ladder is fixed as S_micro -> weak_field_projection -> integrate_heavy_modes -> assemble_S_red -> add_S_matter_completion -> S_cov.
+\[
+y=\sigma-u.
+\]
 
-- Micro perturbation check lives in theory/micro_perturbation.py and requires positive kinetic/response coefficients, positive sound-speed squares, and n² = Z_s / Z_t > 0.
+## 4. Инвариант деформации
 
-- Single strong-field consequence of the derived micro layer is the compact branch summary with finite redshift, finite delay, and ok_no_horizon == True. The explicit derive d strong-field ledger is micro_strongfield_primary_ledger() and micro_to_strongfield_primary_bridge().
+Минимальная квадратичная форма, отделяющая центральную моду \(u\) от \(y\), равна
 
-- Stationary strong-field branch is closed by strongfield_branch_closure_ledger() and  test_strongfield_branch_closure_pins_horizonless_criteria. Closure means: positive θ_eff, finite n, finite redshift/delay, outgoing characteristic, finite energy, regular center, elliptic radial operator, forward-observable map, and explicit falsification criteria.
+\[
+\mathcal Q(\mathscr DY)=
+\kappa\left[
+\operatorname{tr}((\mathscr DY)^2)
+-\frac12(\mathscr D\operatorname{tr}Y)^2
+\right]
++C_0(\mathscr Dy)^2.
+\]
 
-- Dynamic collapse is closed as a canonical evolution contract by dynamic_collapse_closure_ledger() and   test_dynamic_collapse_closure_contract_pins_evolution_criteria. Closure means finite-energy initial data, evolution of Θ–Ψ, tracked min θ_eff and max n, preserved outgoing characteristic, no blow-up before branch decision, hyperbolic evolution operator, and only two allowed outcomes: settle to stationary branch or disperse to weak-field. A numerical PDE solver is an implementation of this contract, not a new canon.
+Её разложение:
 
-- Symbol audit classifies the micro layer as: derived = projection/matching/reduction outputs, including measure_dt_d3x
-  and R_micro; assumed = R, chi; diagnostic = the compact-branch consequence.
+\[
+\mathcal Q=
+2\kappa(\mathscr Du)^2
++\kappa\operatorname{tr}((\mathscr DX_{\rm бс})^2)
++\left(C_0-\frac32\kappa\right)(\mathscr Dy)^2.
+\]
 
-- Замыкание пунктов 1-3 фиксируется так:
+Условия положительности:
 
-S_micro
-  -> universal Z_t(R_micro), Z_s(R_micro)
-  -> n^2 = Z_s/Z_t
-  -> g_hat как technical propagation record
-  -> weak-field observable coefficients
+\[
+\kappa>0,
+\qquad C_0>\frac32\kappa.
+\]
 
-- Пункт 1 (g/g_hat): g и g_hat не добавляют третью сущность, если все matter-секторы получают их только как запись одного и того же локального закона распространения, выводимого из Z_t,Z_s.
+Коэффициент следового вычитания \(1/2\) однозначно получается из исчезновения смешанного члена \((\mathscr Du)(\mathscr Dy)\). Для скалярной статической ветви
 
-- Пункт 2 (универсальность): в текущем derived micro layer универсальность обеспечивается тем, что для matter-сектора вводится один общий набор response coefficients Z_t(R_micro), Z_s(R_micro), а не отдельные коэффициенты для разных веществ или полей.
+\[
+\boxed{A=4\kappa}.
+\]
 
-- Пункт 3 (weak-field): weak-field тест считается закрытым на уровне канона, если при R_micro -> 0 выполняется Z_t -> 1, Z_s -> 1, n -> 1, а первая ненулевая поправка к n нормируется как n ≈ 1 + 2 Φ_eff и тем самым даёт правильные наблюдаемые коэффициенты красного смещения, задержки, линзирования и орбитальной динамики.
+## 5. Единое действие
 
-- Статус закрытия: пункты 1-3 закрыты в каноне через propagation_law_closure_ledger() и тест  test_propagation_law_closure_pins_points_1_2_3. Этот ledger запрещает независимую онтологию g_hat, фиксирует один общий Z_t,Z_s для matter-секторов и закрепляет weak-field нормировку до fit.
+\[
+\begin{aligned}
+S_{\Theta\Psi}=\int dt\,d^3x\,\sqrt h\bigg\{&
+\frac1s\mathcal Q_t
+-sc^2\mathcal Q(D_iY)
+-V_*(u)
+-\lambda_{\rm ц}(\sigma-u)
+-V_{\rm бс}(X_{\rm бс})\\
+&+\mathcal L_\Delta[Y]
++\mathcal L_\Psi[s,b,h;\Psi]
+\bigg\}.
+\end{aligned}
+\]
 
-- Vacuum-offset sanity: абсолютная аддитивная константа в effective matter action не считается прямым Θ–Ψ источником. Source map зависит от response/boundary-разностей (R_micro, Z_t, Z_s, n, boundary data), а не от произвольного Λ_vac_offset. Казимир при этом сохраняется как boundary-разность спектров. Кодовая фиксация:   vacuum_offset_source_ledger() и test_vacuum_offset_source_ledger_*.
+Для пространственного блока
 
-- EPR/CHSH sanity: алгеброидный слой читает Θ как causal anchor/foliation, а Ψ_AB как неразложимое singlet-state. Первый тест фиксирует без fit-параметров: E(a,b) = -a·b, |S_CHSH| = 2√2, no-signalling marginals равны 1/2, а correlation generator лежит в ker ρ_Θ и не является сигналом. Слой также явно отвергает PR-box/super-Tsirelson корреляции,   фиксирует GHZ/Mermin contextuality, foliation-order independence и no-fit angle profile. Кодовая фиксация: theory/epr_algebroid.py, tests/test_epr_algebroid.py, docs/13_epr_algebroid.md.
+\[
+K_{ij}=\frac12(\dot h_{ij}-D_i b_j-D_jb_i),
+\]
 
-- Particle sanity: частица определяется как derived object, а не третья онтология: particle = stable localized Θ-projection of a Ψ-sector. Минимальные проверки: finite localized footprint, conserved labels (mass, charge, spin), detector event map, различение product и entangled multiparticle sectors, classical trajectory limit. Кодовая фиксация: theory/particle.py, tests/test_particle.py, docs/14_particle.md.
+из которого строятся \(U_\sigma\), \(U_{\rm бс}\) и
+\(U_y=U_\sigma-U_u\). Форма \(\mathcal Q_t\) получается заменой
+пространственных производных в \(\mathcal Q\) этими переносными скоростями.
+Вариация по \(\lambda_{\rm ц}\) даёт точную связь \(\sigma=u\).
 
-- Anti-fit guardrails: слабополевый профиль n(θ_eff) закрыт как канонический asinh с фиксированным наклоном 2; альтернативы linear/exp/tanh2 остаются только diagnostic-only. Saturating family F_v1(J) with removable J_* normalization, ADM eps*/alpha* mixings, sigma-расширение, bridge calibration coefficients и inverse-BAO required multipliers тоже считаются diagnostic-only, пока не выведены из действия и не зафиксированы до fit. В каноне сейчас: canonical_free_profile_count = 0, canonical_bridge_fit_parameters = 0. Кодовая фиксация: theory/anti_fit.py, tests/test_anti_fit.py.
+\[
+V_*(u)=\Lambda^4\left[2(\cosh u-1)-u^2\right],
+\]
 
-- Action-derivation status: из текущего минимального действия уже следует диагональный ADM high-k блок K = G = diag(3/θ² + γ², 1, R²) и M = diag(0, V0 + 3Q²/(a⁶R⁴), 0). Поэтому канонические epsK*, epsG*, alpha_k2* равны нулю; ненулевые значения требуют новых операторов в действии. Форма F_v1(J) и strong-field bridge scales пока не выведены: действие задает аргумент J_refr и требования к F, но не выбирает саму функцию F(J), а bridge требует решения sourced static Euler-Lagrange equations. Кодовая фиксация: theory/action_derivation.py, tests/test_action_derivation.py.
+\[
+V_{\rm бс}(X_{\rm бс})=
+\Lambda_{\rm бс}^4\operatorname{tr}
+\left[2(\cosh X_{\rm бс}-I)-X_{\rm бс}^2\right],
+\]
 
-- Refractive semigroup principle: если положить S(J)=1-F(J) и потребовать S(J1+J2)=S(J1)S(J2), то при непрерывности получается S(J)=exp(-J/J_*), а значит F(J)=1-exp(-J/J_*). J_* здесь не физика, а нормировка остатка отклика. Это уже не выбор формы, а law for the remaining response. Кодовая фиксация: theory/action_derivation.py, tests/test_action_derivation.py.
+\[
+\mathcal L_\Psi=
+\frac1{2s}G_{AB}\mathcal D_t\psi^A\mathcal D_t\psi^B
+-\frac{sc^2}{2}G_{AB}D_i\psi^AD^i\psi^B
+-sW(\Psi).
+\]
 
-- Базовый однородный лагранжиан в reduced amplitude form:
+Множители \(1/s\) и \(s\) в секторе Ψ обеспечивают общий ход внутренних процессов. Гамильтониан локального сектора имеет форму
 
-L_eff = 1.5 * (θ̇/θ)^2 + 0.5 * Ṙ^2 - 0.5 * V0 * R^2 + 0.5 * γ^2 * θ̇^2,
-где θ = θ_eff — FRW-редукция тензора Θ_{μν}, а R — reduced amplitude
-representative комплексного Ψ = R e^{iφ}.
+\[
+H_\Psi=sH_{\Psi0}.
+\]
 
-- Энергия и давление:
-ρ = Σ_i (∂L/∂q̇_i) q̇_i - L
-p = L
+## 6. Пространственная устойчивость
 
-- Математический критерий «без истинного горизонта» (при конечной энергии):
-L_eff ⊃ (3/2) (θ̇/θ)^2  =>  ρ ⊃ (3/2) (θ̇/θ)^2.
+Квадратичные первые градиенты в трёх измерениях не ограничивают поточечное значение \(u\). Поэтому действие содержит пару старших пространственных производных:
 
-Если вдоль физической траектории ρ(t) <= ρ_max < ∞, то
-|d ln θ / dt| = |θ̇/θ| <= sqrt(2ρ_max/3) = K.
+\[
+\mathcal L_\Delta=
+\frac1{s^2}\mathcal R(D_i\mathscr V_tY)
+-c^2\mathcal R(\Delta_hY),
+\]
 
-Интегрируя:
-ln θ(t) >= ln θ(t0) - K|t-t0|,
-θ(t) >= θ(t0) exp(-K|t-t0|) > 0  для любого конечного t.
+\[
+\mathcal R(Z)=
+\frac{\zeta_u}{2}Z_u^2
++\frac{\zeta_y}{2}Z_y^2
++\frac{\zeta_{\rm бс}}{2}\operatorname{tr}(Z_{\rm бс}^2),
+\qquad \zeta_u,\zeta_y,\zeta_{\rm бс}>0.
+\]
 
+Для собственных мод
 
-Следствие: состояние θ=0 не достигается за конечное время при конечной энергии. Это и есть содержательная форма тезиса о положительности времени как объекта. В рамках интерпретации n=n(θ) это дает динамический барьер для формирования истинного горизонта: получается асимптотический режим сильного замедления, а не физически достижимая поверхность «невозврата».
+\[
+\mathcal K(k)=\frac q{s}+\frac{\zeta_q}{s^2}k^2,
+\qquad
+\mathcal G(k)=s^2c^2k^2\mathcal K(k).
+\]
 
-- SSOT по формулам редуцированного контура: background/frw_symbolic.py.
+При регулярных граничных условиях и конечной полной энергии контроль вторых пространственных производных ограничивает \(u\), \(y\) и \(X_{\rm бс}\) поточечно. Отсюда следуют \(s>0\) и конечные положительные собственные значения \(h\).
 
-- Канонический физический слой (тензорное время): docs/11_derivation_path.md.
+## 7. Слабополевые следствия
 
-## 2. Численная схема
+Статический дальний источник удовлетворяет
 
-- background/frw_integrator.py — адаптивный RK45 в переменной x = artanh(γθ/√3).
+\[
+A\Delta u=-\rho_m.
+\]
 
-- background/frw_background.py — FRW-контур с масштабным фактором и Ω-компонентами; невалидная ветка убрана конструктивно через гладкую сатурацию A.
+Здесь \(\rho_m=\rho_E/c^2\) — плотность массы покоя источника.
 
-- scripts/run_grid_scan.py — базовый скан + health-фильтры.
+Сопоставление с полем конечной массы фиксирует
 
-## 3. Наблюдательные ориентиры для gamma
+\[
+\kappa=\frac{c^2}{16\pi G},
+\qquad
+A=\frac{c^2}{4\pi G}.
+\]
 
-- Рабочая рамка по масштабу:
-  - лаборатория: чувствительность грубо до γ ~ 10^-6;
-  - астрофизика: γ ~ 10^-10 ... 10^-8;
-  - космология/ранняя Вселенная: γ <= 10^-18 (ключевой лимит);
-  - сверхкомпактные объекты: проверка конечного n(θ) и конечного redshift/delay.
+Тогда
 
-- Для строгой калибровки нужны реальные таблицы и явная единичная нормировка в fit-пайплайне.
+\[
+u(r)=\frac{GM}{c^2r}.
+\]
+
+Центральная связь \(\sigma=u\) даёт совместный временной и пространственный отклик. Его ведущие следствия:
+
+\[
+\alpha_{\rm свет}=\frac{4GM}{R_\perp c^2},
+\qquad
+\eta_{\rm вр}=\frac{2G}{c^2}.
+\]
+
+Коэффициент вращательного сектора возникает из того же \(\kappa\), поэтому отдельно по наблюдениям не подбирается. В линейном стационарном приближении из переносной производной получены орбитальная и осевая прецессии; нелинейные поправки требуют полного решения.
+
+## 8. Однородное сокращение
+
+Для
+
+\[
+h_{ij}=e^{2\sigma(t)}\delta_{ij},
+\qquad \Psi=R(t)e^{i\varphi(t)}
+\]
+
+получены сокращённый лагранжиан, энергия и сохраняющийся фазовый заряд
+
+\[
+Q_\Psi=e^{3\sigma+u}R^2\dot\varphi.
+\]
+
+Полные формулы находятся в `frw_reduced_eom.md`. Из дисперсии Ψ следуют
+\(a_{\rm набл}=e^\sigma\), \(d\tau=sdt\) и
+\(H_{\rm набл}=\dot\sigma/s\). Следующий этап — численное решение новой
+фоновой системы.
+
+## 9. Прежняя модель
+
+Лагранжиан с переменной \(\chi\) и параметрами \(\gamma,m_\chi,g_{\chi\Psi},V_0,\lambda_R\) описывает прежнюю редуцированную модель. Преобразование \(\chi=-\sqrt3u\) связывает координаты, однако конкретные кинетические функции и потенциалы двух действий различаются.
+
+Прежние фоновые траектории, сеточные подборы и результаты, зависящие от этих параметров, сохраняются как история расчётов. Их перенос требует нового физического вывода и повторного вычисления.
+
+## 10. Порядок дальнейшей работы
+
+1. Проверить нелинейную невырожденность связей на конечных энергетических состояниях.
+2. Пересчитать фоновую динамику в наблюдаемом времени.
+3. Получить нелинейное сферическое решение конечного источника.
+4. Решить нестационарное пространственное сжатие и проверить глобальную причинную структуру.
+5. Вывести фазовое правило, квант действия и вероятностное правило сектора Ψ.
+
+## 11. Источники формул
+
+- Единое действие: `theory/unified_action.py`.
+- Однородное сокращение: `background/unified_symbolic.py`.
+- Читаемая запись действия: `docs/02_динамика/действие/единое_действие.md`.
+- Связи смешанных компонент: `docs/02_динамика/связи_единого_действия.md`.
+- Состояние материалов: `docs/notes/STATUS.md`.

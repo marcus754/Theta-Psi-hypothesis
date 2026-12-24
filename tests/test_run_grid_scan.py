@@ -12,7 +12,7 @@ def test_scan_point_runs():
         "ok_sub",
         "ok_cutoff",
         "ok_n_bounds",
-        "ok_no_horizon",
+        "ok_finite_local_branch",
         "H_end",
         "theta_end",
         "theta_ratio_max",

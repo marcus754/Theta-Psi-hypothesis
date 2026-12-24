@@ -1,0 +1,22 @@
+{
+  "candidates": {
+    "stable_profile": {
+      "lambda": 4.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0,
+      "grid_points": 80,
+      "radius": 8.0
+    },
+    "stable_profile_with_q0": {
+      "lambda": 4.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0,
+      "grid_points": 80,
+      "radius": 8.0,
+      "q0": 2.0,
+      "collective_time_scale": 1.0
+    }
+  }
+}

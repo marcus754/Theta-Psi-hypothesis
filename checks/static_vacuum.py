@@ -5,7 +5,7 @@ Minimal static vacuum profile for the reduced time field.
 This module provides a first local-gravity layer that is closer to the reduced
 Theta-Psi core than the compact-star closure.  The working variable is
 
-    chi = sqrt(3) * ln(theta),
+    chi = sqrt(3) * ln(theta/theta_0),
 
 for which the homogeneous minisuperspace kinetic term becomes canonical.  In a
 static, spherically-symmetric exterior region with no local source terms, the
@@ -38,6 +38,7 @@ SQRT3 = math.sqrt(3.0)
 @dataclass
 class StaticVacuumParams:
     theta_inf: float = 1.0
+    theta0: float = 1.0
     source_strength: float = 1.0
     r_min: float = 1.0
     r_max: float = 100.0
@@ -46,17 +47,23 @@ class StaticVacuumParams:
     kappa_wf: float = 2.0
 
 
-def chi_of_r(r: float, *, theta_inf: float, source_strength: float) -> float:
+def chi_of_r(r: float, *, theta_inf: float, source_strength: float,
+             theta0: float = 1.0) -> float:
     if r <= 0.0:
         raise ValueError("r must be > 0")
     if theta_inf <= 0.0:
         raise ValueError("theta_inf must be > 0")
-    chi_inf = SQRT3 * math.log(theta_inf)
+    if theta0 <= 0.0:
+        raise ValueError("theta0 must be > 0")
+    chi_inf = SQRT3 * math.log(theta_inf / theta0)
     return chi_inf + float(source_strength) / float(r)
 
 
-def theta_of_r(r: float, *, theta_inf: float, source_strength: float) -> float:
-    return math.exp(chi_of_r(r, theta_inf=theta_inf, source_strength=source_strength) / SQRT3)
+def theta_of_r(r: float, *, theta_inf: float, source_strength: float,
+               theta0: float = 1.0) -> float:
+    return theta0 * math.exp(chi_of_r(r, theta_inf=theta_inf,
+                                       source_strength=source_strength,
+                                       theta0=theta0) / SQRT3)
 
 
 def build_static_vacuum_profile(p: StaticVacuumParams) -> Dict[str, List[float] | float | bool]:
@@ -73,10 +80,11 @@ def build_static_vacuum_profile(p: StaticVacuumParams) -> Dict[str, List[float] 
         r.append(p.r_max)
 
     theta = [
-        theta_of_r(ri, theta_inf=p.theta_inf, source_strength=p.source_strength)
+        theta_of_r(ri, theta_inf=p.theta_inf, source_strength=p.source_strength,
+                    theta0=p.theta0)
         for ri in r
     ]
-    chi = [SQRT3 * math.log(max(th, 1e-300)) for th in theta]
+    chi = [SQRT3 * math.log(max(th, 1e-300) / p.theta0) for th in theta]
     nvals = [
         diagnostic_refractive_index_from_theta(
             th,
@@ -103,5 +111,7 @@ def build_static_vacuum_profile(p: StaticVacuumParams) -> Dict[str, List[float] 
         "z_edge": z_edge,
         "delay_proxy": delay,
         "monotone_theta": monotone,
-        "ok_no_horizon": True,
+        # Legacy key: this is only a sampled local nondegeneracy check.
+        "ok_finite_local_branch": all(math.isfinite(value) and value >= 1.0 for value in nvals),
+        "criterion_scope": "local_only_not_global_horizon_proof",
     }

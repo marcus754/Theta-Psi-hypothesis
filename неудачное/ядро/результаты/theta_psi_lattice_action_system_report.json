@@ -1,0 +1,35 @@
+{
+  "8": {
+    "sites": 8,
+    "legendre_residual": 5.684341886080802e-14,
+    "action_and_constraints_consistent": true,
+    "status": "concrete_lattice_action_verified",
+    "limitations": [
+      "центральная периодическая разность",
+      "одна пространственная координата и три поля",
+      "замыкание связей проверяется отдельно от тождества Лежандра"
+    ]
+  },
+  "16": {
+    "sites": 16,
+    "legendre_residual": 2.2737367544323206e-13,
+    "action_and_constraints_consistent": true,
+    "status": "concrete_lattice_action_verified",
+    "limitations": [
+      "центральная периодическая разность",
+      "одна пространственная координата и три поля",
+      "замыкание связей проверяется отдельно от тождества Лежандра"
+    ]
+  },
+  "32": {
+    "sites": 32,
+    "legendre_residual": 0.0,
+    "action_and_constraints_consistent": true,
+    "status": "concrete_lattice_action_verified",
+    "limitations": [
+      "центральная периодическая разность",
+      "одна пространственная координата и три поля",
+      "замыкание связей проверяется отдельно от тождества Лежандра"
+    ]
+  }
+}

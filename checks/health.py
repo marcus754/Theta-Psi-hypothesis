@@ -19,7 +19,8 @@ from .superluminal import (
     finite_k_stable_along_traj as _finite_k_stable_along_traj,
 )
 from src.linear_modes import stability as _stability_2x2
-from .no_horizon import no_horizon_from_theta as _no_horizon_from_theta
+from .finite_branch import finite_branch_from_theta as _finite_branch_from_theta
+from background.frw_symbolic import potential_bounded_below as _potential_bounded_below
 
 
 def _interp_linear(x: Iterable[float], y: Iterable[float]) -> Callable[[float], float]:
@@ -54,6 +55,10 @@ def evaluate_health(
     gamma: float,
     V0: float,
     Q: float = 0.0,
+    mchi2: float = 1.0,
+    g_chi_psi: float = 0.1,
+    lambda_R: float = 1.0,
+    theta0: float = 1.0,
     # Linear modes baseline
     ctheta2: float = 1.0,
     cpsi2: float = 1.0,
@@ -85,7 +90,7 @@ def evaluate_health(
     # Optical-index finite-branch check (optional)
     check_n_bounds: bool = False,
     theta_scale: float = 1.0,
-    check_no_horizon: bool = False,
+    check_finite_branch: bool = False,
 ) -> Dict[str, Any]:
     """
     Return dict of flags and summary diagnostics.
@@ -142,6 +147,10 @@ def evaluate_health(
                 R_dot_list=list(traj.get("psi_dot", [])),
                 Hdot_list=list(traj.get("Hdot", [])),
                 adm_strict=True,
+                mchi2=mchi2,
+                g_chi_psi=g_chi_psi,
+                lambda_R=lambda_R,
+                theta0=theta0,
             )
     else:
         for th, Hi in zip(theta, H):
@@ -165,13 +174,18 @@ def evaluate_health(
 
     ok_n_bounds = True
     if check_n_bounds:
-        ok_n_bounds = _no_horizon_from_theta(theta, theta_scale=theta_scale)["ok_no_horizon"]
+        ok_n_bounds = _finite_branch_from_theta(theta, theta_scale=theta_scale)["ok_finite_local_branch"]
 
-    ok_no_horizon = True
-    if check_no_horizon:
-        ok_no_horizon = bool(_no_horizon_from_theta(theta, theta_scale=theta_scale)["ok_no_horizon"])
+    ok_finite_local_branch = True
+    if check_finite_branch:
+        ok_finite_local_branch = bool(
+            _finite_branch_from_theta(theta, theta_scale=theta_scale)["ok_finite_local_branch"]
+        )
 
-    ok = ok_lin and ok_sub and ok_cutoff and ok_ppn and ok_bbn and ok_n_bounds and ok_no_horizon
+    ok_potential = _potential_bounded_below(mchi2, g_chi_psi, V0, lambda_R)
+
+    ok = (ok_lin and ok_sub and ok_cutoff and ok_ppn and ok_bbn
+          and ok_n_bounds and ok_finite_local_branch and ok_potential)
     return {
         "ok": ok,
         "ok_linear": ok_lin,
@@ -180,5 +194,7 @@ def evaluate_health(
         "ok_ppn": ok_ppn,
         "ok_bbn": ok_bbn,
         "ok_n_bounds": ok_n_bounds,
-        "ok_no_horizon": ok_no_horizon,
+        "ok_local_nondegeneracy": ok_finite_local_branch,
+        "ok_finite_local_branch": ok_finite_local_branch,
+        "ok_potential_bounded": ok_potential,
     }

@@ -1,34 +1,31 @@
 # -*- coding: utf-8 -*-
 """
-Post-Newtonian (PPN) module for the Θ–Ψ setup — optical-metric baseline.
+Post-Newtonian (PPN) diagnostic for the Θ–Ψ setup.
 
 Summary and stance
 - Observables in weak, static, isotropic fields are encoded by PPN parameters
   (γ_PPN, β_PPN, ...). In Solar-System regimes they match GR to high precision.
-- In the Θ–Ψ hypothesis with a single, universal "index of time" n(θ) and
-  universal coupling of matter to the same effective (optical) metric \tilde g,
-  the weak-field predictions coincide with GR at leading PN order:
-    γ_PPN = 1,   β_PPN = 1,   (no scalar dipole radiation).
+- The formulas below compare a direct weak expansion of the temporal and
+  spatial Θ-response with PPN notation.  They are conditional diagnostics,
+  because the coefficients are not yet derived from the full Θ–Ψ action.
 
-Optical-metric rationale (see docs/14_optical_metric_emergent.md and 15_ppn_from_optical_metric.md)
-- Principle of least time: dτ = dt / n(θ). All matter fields couple to the same
-  optical metric \tilde g which encodes n(θ). In weak, static, isotropic limit
-  one may use a universal conformal form: \tilde g_{μν} = A(θ) η_{μν} with A(θ)=n(θ)^2.
-- Linearizing A(θ) = 1 + 2 Φ + O(Φ^2) yields \tilde g_{00} = 1 + 2 Φ and
-  \tilde g_{ij} = - (1 + 2 Φ) δ_{ij} at O(Φ), which implies γ_PPN = 1.
-  At O(Φ^2) the absence of extra non-universal nonlinearities implies β_PPN = 1.
+Optical-metric rationale is documented in
+docs/02_динамика/световой_и_вращательный_отклики.md.
+- A purely temporal metric ds²=dt²/n²-dx² has no spatial PPN response and
+  therefore gives γ=0 at leading order.  A conformal factor does not bend null
+  curves.  Recovering the observed light response requires a derived spatial
+  projection in addition to the clock projection.
 
 API
-- compute_ppn_params(...) returns (γ, β) = (1,1) under the optical-metric
-  baseline (tensor sector luminal and unmodified, c_T=1). This function is the
-  entry point for downstream code.
+- compute_ppn_params(...) returns the conditional isotropic weak-field match.
 - compute_ppn_from_optical_metric(...) is a convenience alias to emphasize the
-  baseline assumptions; it returns the same values and may be extended later if
-  nontrivial conformal/disformal corrections are introduced.
+    explicitly conditional baseline and may be extended once the Θ equations
+    derive both temporal and spatial weak-field coefficients.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Callable, Optional
 
 
@@ -36,35 +33,71 @@ from typing import Callable, Optional
 class PPNParams:
     gamma: float = 1.0
     beta: float = 1.0
+    derived_from_theta_psi: bool = False
+    status: str = "conditional_isotropic_weak_expansion"
+
+
+def compute_ppn_from_isotropic_expansion(
+    *,
+    clock_linear: float,
+    clock_quadratic: float,
+    spatial_linear: float,
+) -> PPNParams:
+    """Map ``N_t=1+aU+bU²`` and ``N_s=1+sU`` to PPN coefficients.
+
+    With the observed Newtonian potential ``U_N=aU`` and signature ``(+---)``:
+    ``gamma=s/a`` and ``beta=(3a²-2b)/(2a²)``.
+    """
+    a = float(clock_linear)
+    b = float(clock_quadratic)
+    s = float(spatial_linear)
+    if not all(math.isfinite(value) for value in (a, b, s)):
+        raise ValueError("weak-field coefficients must be finite")
+    if a == 0.0:
+        raise ValueError("clock_linear must be nonzero to define U_N")
+    return PPNParams(
+        gamma=s / a,
+        beta=(3.0 * a * a - 2.0 * b) / (2.0 * a * a),
+    )
 
 
 def compute_ppn_from_optical_metric(
     *,
     n_of_theta: Optional[Callable[[float], float]] = None,
     theta0: float | None = None,
+    c_theta: float = 0.0,
+    coupling_type: str = "isotropic",
 ) -> PPNParams:
-    """
-    ПPN из оптической метрики: \tilde g_{\mu\nu} = A(θ) η_{\mu\nu}, где A(θ)=n(θ)^2.
+    r"""
+    Условное слабополевое сопоставление проекций одного Θ-отклика.
 
-    В слабом, статическом и изотропном пределе задаём A = e^{2\Phi} с малым
-    потенциалом \Phi (единая шкала времени). Тогда
-      g_{00} = 1 + 2\Phi + 2\Phi^2 + ...,
-      g_{ij} = - (1 + 2\Phi) \delta_{ij} + ...
-    ⇒ γ_PPN = 1, β_PPN = 1 вне зависимости от конкретного вида n(θ) на
-    этом порядке. Если передан n_of_theta и theta0, используем их только для
-    валидации знаков/монотонности (результат γ=β=1 не меняется).
+    ``isotropic`` использует рабочий профиль ``N_t=exp(asinh U)`` и
+    ``N_s=(1+c_theta)U+...``. ``temporal_only`` ставит ``N_s=1`` и тем самым
+    явно показывает ``gamma=0``. Конформная попытка отвергается, поскольку она
+    не меняет нулевые кривые и не описывает требуемое линзирование.
     """
-    # При необходимости можно проверить, что A(θ0)>0
     if n_of_theta is not None and theta0 is not None:
-        try:
-            A0 = float(n_of_theta(float(theta0))**2)
-            if A0 <= 0.0:
-                # Некорректная нормировка; но на ППН-значения это не влияет
-                pass
-        except Exception:
-            # Игнорируем сбои пользовательской функции
-            pass
-    return PPNParams(gamma=1.0, beta=1.0)
+        A0 = float(n_of_theta(float(theta0))**2)
+        if not math.isfinite(A0) or A0 <= 0.0:
+            raise ValueError("n(theta0)^2 must be finite and positive")
+
+    c_value = float(c_theta)
+    if not math.isfinite(c_value):
+        raise ValueError("c_theta must be finite")
+    ctype = str(coupling_type).strip().lower()
+    if ctype == "isotropic":
+        spatial_linear = 1.0 + c_value
+    elif ctype in {"temporal_only", "gordon"}:
+        spatial_linear = 0.0
+    elif ctype == "conformal":
+        raise ValueError("conformal coupling cannot supply the required null-ray response")
+    else:
+        raise ValueError(f"Unknown coupling_type: {coupling_type}")
+    return compute_ppn_from_isotropic_expansion(
+        clock_linear=1.0,
+        clock_quadratic=0.5,
+        spatial_linear=spatial_linear,
+    )
 
 
 def compute_ppn_params(
@@ -75,18 +108,31 @@ def compute_ppn_params(
     psi0: float = 0.0,
     anisotropic_stress: float = 0.0,
     n_of_theta: Optional[Callable[[float], float]] = None,
+    c_theta: float = 0.0,
+    coupling_type: str = "isotropic",
 ) -> PPNParams:
     """
-    Параметры ППН в слабом, статическом поле.
-
-    В базовой оптической схеме (универсальная конформальная связь материи)
-    γ=β=1. Если передать `n_of_theta`, функция выполнит базовую проверку
-    нормировки A(θ)=n(θ)^2 и затем вернёт те же значения.
+    Условные PPN-параметры слабого статического изотропного отклика.
     """
-    _ = gamma_model, theta0, grad_theta, psi0, anisotropic_stress  # для совместимости API
-    if n_of_theta is not None:
-        try:
-            _ = float(n_of_theta(float(theta0))**2)
-        except Exception:
-            pass
-    return PPNParams(gamma=1.0, beta=1.0)
+    _ = grad_theta, psi0
+    if not math.isfinite(float(theta0)) or float(theta0) <= 0.0:
+        raise ValueError("theta0 must be finite and positive")
+    if float(anisotropic_stress) != 0.0:
+        raise ValueError("isotropic PPN mapping does not accept anisotropic stress")
+    ctype = str(coupling_type).strip().lower()
+    if ctype == "isotropic":
+        if n_of_theta is not None:
+            value = float(n_of_theta(float(theta0)))
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError("n(theta0) must be finite and positive")
+        return compute_ppn_from_isotropic_expansion(
+            clock_linear=1.0,
+            clock_quadratic=0.5,
+            spatial_linear=float(gamma_model) + float(c_theta),
+        )
+    return compute_ppn_from_optical_metric(
+        n_of_theta=n_of_theta,
+        theta0=theta0,
+        c_theta=c_theta,
+        coupling_type=ctype,
+    )

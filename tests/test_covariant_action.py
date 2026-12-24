@@ -21,7 +21,7 @@ def test_theta_eff_projection_has_expected_structure():
 def test_phi_eff_canonical_is_log_ratio():
     th, th0 = sp.symbols("th th0", positive=True)
     phi = phi_eff_canonical(th, th0)
-    assert phi == sp.log(th / th0)
+    assert phi == sp.log(th0 / th)
 
 
 def test_frw_reduced_lagrangian_contains_theta_and_psi_kinetics():

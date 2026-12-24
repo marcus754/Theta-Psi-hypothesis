@@ -1,21 +1,20 @@
-"""Physical checks and derived observables for Θ–Ψ.
+"""Проверки и наблюдаемые прежней параметрической модели Θ–Ψ.
 
-This package belongs to the kernel-side validation layer:
-- weak-field tests;
-- strong-field profile diagnostics;
-- health / causality / stability vetoes.
+Модули сохранены для воспроизводимости старых расчётов. Они не образуют
+проверку единого действия из ``theory.unified_action``. Текущие слабополевые
+коэффициенты хранятся в этом едином источнике, сферическая ветвь — в
+``theory.unified_static``.
 
-It is intentionally separate from the observational policy layer in
-`observational/`, where pass/fail protocols and model comparisons live.
+Пакет ``observational`` пока использует эти исторические интерфейсы.
 """
 
 from .cutoff import cutoff_ok
 from .superluminal import has_superluminal, has_superluminal_adm, finite_k_stable_along_traj
 from .early_universe import bbn_safe
 from .ppn_local import ppn_proxy_ok
-from .ppn_full import compute_ppn_params
+from .ppn_full import compute_ppn_from_isotropic_expansion, compute_ppn_params
 from .atomic_relativistic import AtomicRelativisticConsistency, atomic_relativistic_consistency
-from .no_horizon import no_horizon_from_n_values, no_horizon_from_theta
+from .finite_branch import finite_branch_from_n_values, finite_branch_from_theta
 from .compact_star import CompactStarParams, solve_compact_star_profile, scan_compact_star_grid
 from .strongfield_primary import StrongFieldPrimarySummary, summarize_strongfield_primary
 from .strongfield_reference import StrongFieldEventReference, StrongFieldReferenceSummary, strongfield_public_reference_check
@@ -69,11 +68,12 @@ __all__ = [
     "bbn_safe",
     "ppn_proxy_ok",
     "compute_ppn_params",
+    "compute_ppn_from_isotropic_expansion",
     "AtomicRelativisticConsistency",
     "atomic_relativistic_consistency",
     "finite_k_stable_along_traj",
-    "no_horizon_from_n_values",
-    "no_horizon_from_theta",
+    "finite_branch_from_n_values",
+    "finite_branch_from_theta",
     "CompactStarParams",
     "solve_compact_star_profile",
     "scan_compact_star_grid",

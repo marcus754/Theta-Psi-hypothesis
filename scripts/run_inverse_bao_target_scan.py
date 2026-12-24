@@ -109,7 +109,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     cc = load_cc_dimless(args.cc)
     sn = load_sn_dimless(args.sn)
     alpha = 299792.458 / (float(args.bao_h0_km_s_mpc) * float(args.bao_rd_mpc))
-    omegas = Omegas(H0=1.0, Omega_r=8.4e-5, Omega_b=0.049, Omega_c=0.251, Omega_L=0.7)
+    omegas = Omegas(H0=1.0, Omega_r=8.4e-5, Omega_b=0.049)
 
     rows: list[dict] = []
     best = None

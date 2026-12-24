@@ -29,7 +29,7 @@ class AtomicRelativisticConsistency:
 
 
 def atomic_relativistic_consistency(
-    theta_eff: float = 1e-30,
+    theta_eff: float = 1.0,
     *,
     theta_scale: float = 1.0,
     n_tol: float = 1e-12,
@@ -38,6 +38,7 @@ def atomic_relativistic_consistency(
     """
     Check that the atomic/chemical regime stays in the standard local limit.
 
+    In normalized variables the local atomic baseline is theta_eff=theta_scale.
     The Θ–Ψ sector is allowed to influence strong-field propagation, but at
     atomic scales it must reduce to:
     - unit optical response: n -> 1,

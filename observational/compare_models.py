@@ -144,16 +144,19 @@ def _theta_forward_events_chi2(
         calibrate_forward_rounds=0,
         calibrate_forward_reg_strength=0.0,
     )
-    prof = solve_compact_star_profile(
-        CompactStarParams(
-            theta_c=float(d["theta_c"]),
-            m2=float(d["m2"]),
-            lam=float(d["lam"]),
-            r_max=20.0,
-            dr=0.02,
-            theta_scale=1.0,
+    try:
+        prof = solve_compact_star_profile(
+            CompactStarParams(
+                theta_c=min(max(float(d["theta_c"]), 1e-6), 1.0 - 1e-6),
+                m2=float(d["m2"]),
+                lam=float(d["lam"]),
+                r_max=20.0,
+                dr=0.02,
+                theta_scale=1.0,
+            )
         )
-    )
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return 1.0e30
     ll = loglike_forward_events(prof, events)
     return -2.0 * float(ll)
 

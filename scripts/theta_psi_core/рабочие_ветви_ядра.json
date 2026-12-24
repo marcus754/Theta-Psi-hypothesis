@@ -1,0 +1,22 @@
+{
+  "branches": {
+    "field_only_metric": {
+      "name": "field_only_metric",
+      "metric_depends_on_field_velocities": false,
+      "higher_derivative_hessian_rank": 0,
+      "boundary_terms_and_falloff": true
+    },
+    "degenerate_velocity_metric": {
+      "name": "degenerate_velocity_metric",
+      "metric_depends_on_field_velocities": true,
+      "higher_derivative_hessian_rank": 0,
+      "boundary_terms_and_falloff": false
+    },
+    "nondegenerate_velocity_metric": {
+      "name": "nondegenerate_velocity_metric",
+      "metric_depends_on_field_velocities": true,
+      "higher_derivative_hessian_rank": 1,
+      "boundary_terms_and_falloff": false
+    }
+  }
+}

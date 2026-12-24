@@ -1,0 +1,45 @@
+[package]
+name = "universal"
+version = "0.1.0"
+edition = "2024"
+default-run = "theta-check"
+autobins = false
+autotests = false
+
+[features]
+default = []
+legacy-viewer = ["dep:rayon", "dep:minifb", "dep:wgpu", "dep:winit", "dep:bytemuck", "dep:pollster"]
+
+[[bin]]
+name = "universal"
+path = "src/main.rs"
+required-features = ["legacy-viewer"]
+
+[[bin]]
+name = "theta-check"
+path = "src/bin/theta_check.rs"
+
+[[test]]
+name = "test_bvp"
+path = "src/bvp_solver_tests.rs"
+required-features = ["legacy-viewer"]
+
+[[test]]
+name = "research_architecture"
+path = "src/research/mod_tests.rs"
+
+[[test]]
+name = "theta_check_cli"
+path = "src/bin/theta_check_tests.rs"
+
+[[test]]
+name = "build_rules"
+path = "build_rules_tests.rs"
+
+[dependencies]
+rayon = { version = "1.10", optional = true }
+minifb = { version = "0.27", optional = true }
+wgpu = { version = "30.0.1", optional = true }
+winit = { version = "0.30.13", optional = true }
+bytemuck = { version = "1.25.2", features = ["derive"], optional = true }
+pollster = { version = "1.0.1", optional = true }

@@ -1,0 +1,16 @@
+{
+  "candidates": {
+    "stable_candidate": {
+      "lambda": 4.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0
+    },
+    "bad_signs": {
+      "lambda": -1.0,
+      "v": 1.0,
+      "c2": 1.0,
+      "c4": 4.0
+    }
+  }
+}
