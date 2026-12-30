@@ -326,7 +326,7 @@ def run_module(path, timeout):
                     tests=passed+counts.get("failed", 0)+counts.get("error", 0)+counts.get("errors", 0),
                     passed_tests=passed,
                     seconds=round(time.monotonic()-start, 3),
-                    detail=log[-3000:] if out.returncode or not match else "")
+                    detail=log[-3000:] if out.returncode or not passed else "")
     except subprocess.TimeoutExpired:
         return dict(module=module, status="TIMEOUT", tests=0,
                     seconds=round(time.monotonic()-start, 3))
