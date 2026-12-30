@@ -1,7 +1,8 @@
 """Отдельные независимые проверки стенда отбора."""
 import unittest
+import importlib.util
 import sympy as s
-from проверятор import R, controls, evaluate, positive, regular, from_json, FIELDS, scan_families
+from проверятор import R, ROOT, controls, evaluate, positive, regular, from_json, FIELDS, scan_families, run_module
 
 
 class ExactGates(unittest.TestCase):
@@ -34,6 +35,12 @@ class ExactGates(unittest.TestCase):
         raw["F"] = ["__import__('os')"]
         with self.assertRaises(ValueError):
             from_json({"name":"bad","coefficients":raw})
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest not installed")
+    def test_regression_entrypoint(self):
+        r = run_module(ROOT / "background/центральный_отбор_динамики_tests.py", 90)
+        self.assertEqual(r["status"], "PASS", r.get("detail"))
+        self.assertGreater(r["passed_tests"], 0)
 
     def test_scan_distinguishes_all(self):
         rows = [evaluate(name,p) for name,p in scan_families()]
