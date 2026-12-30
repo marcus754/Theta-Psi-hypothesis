@@ -346,6 +346,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--candidate", type=Path, help="JSON-массив кандидатов")
     ap.add_argument("--scan", action="store_true", help="Проверить 12 семейств из свободных функций общего конуса")
+    ap.add_argument("--nonlinear", action="store_true", help="Проверить нелинейные связи, конечную массу и лучи в сильном поле")
+    ap.add_argument("--evolve", action="store_true", help="Прогнать совместную эволюцию автора с лучами на двух сетках")
     ap.add_argument("--regressions", action="store_true", help="Параллельно запустить все background/*_tests.py")
     ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 1, 6))
     ap.add_argument("--timeout", type=int, default=180, help="секунды на модуль тестов")
@@ -361,10 +363,21 @@ def main():
     rows = []
     for name, p in candidates:
         try:
-            rows.append(evaluate(name, p))
+            row = evaluate(name, p)
+            if args.nonlinear:
+                from сильное_поле import nonlinear_stage
+                row["nonlinear"] = nonlinear_stage(p, row)
+            rows.append(row)
         except (ValueError, TypeError, ArithmeticError, NotImplementedError) as exc:
             rows.append(dict(name=name, verdict="UNRESOLVED", error=str(exc)))
     report = dict(candidates=rows)
+    if args.evolve:
+        from сильное_поле import evolving_reference_batch
+        report["evolving_reference"] = evolving_reference_batch()
+    if args.nonlinear:
+        from collections import Counter
+        report["nonlinear_summary"] = dict(Counter(
+            x.get("nonlinear", {}).get("status", "UNRESOLVED") for x in rows))
     if args.regressions:
         report["regressions"] = regressions(args.jobs, args.timeout)
     report["seconds"] = round(time.monotonic()-start, 3)
@@ -372,6 +385,8 @@ def main():
     if args.output:
         args.output.write_text(blob+"\n", encoding="utf8")
     print(blob)
+    if args.evolve and report["evolving_reference"]["numerical_check"] != "PASS":
+        return 1
     if args.candidate:
         return int(any(x["verdict"] not in ("PASS_LOCAL",) for x in rows)
                    or (args.regressions and report["regressions"]["passed"] != report["regressions"]["modules"]))
