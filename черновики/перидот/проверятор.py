@@ -347,6 +347,7 @@ def main():
     ap.add_argument("--candidate", type=Path, help="JSON-массив кандидатов")
     ap.add_argument("--scan", action="store_true", help="Проверить 12 семейств из свободных функций общего конуса")
     ap.add_argument("--nonlinear", action="store_true", help="Проверить нелинейные связи, конечную массу и лучи в сильном поле")
+    ap.add_argument("--on-shell", action="store_true", help="Решить собственные стационарные уравнения, I026")
     ap.add_argument("--vacuum-candidate", type=Path, help="JSON-массив полиномов P(K,A²), I025")
     ap.add_argument("--vacuum-response", action="store_true", help="Точный отбор нелинейного вакуумного P(K,A²) I025")
     ap.add_argument("--evolve", action="store_true", help="Прогнать совместную эволюцию автора с лучами на двух сетках")
@@ -359,7 +360,7 @@ def main():
         ap.error("jobs/timeout должны быть положительными")
     start = time.monotonic()
     candidates = ([from_json(x) for x in json.loads(args.candidate.read_text())]
-                  if args.candidate else ([] if (args.vacuum_response or args.vacuum_candidate) and not (args.scan or args.nonlinear) else list(controls())))
+                  if args.candidate else ([] if (args.vacuum_response or args.vacuum_candidate or args.on_shell) and not (args.scan or args.nonlinear) else list(controls())))
     if args.scan:
         candidates.extend(scan_families())
     rows = []
@@ -373,10 +374,18 @@ def main():
         except (ValueError, TypeError, ArithmeticError, NotImplementedError) as exc:
             rows.append(dict(name=name, verdict="UNRESOLVED", error=str(exc)))
     report = dict(candidates=rows)
-    if args.vacuum_response or args.vacuum_candidate:
-        from вакуумный_отклик import scan, phase_reference, from_terms
-        report["vacuum_response"] = ([from_terms(x) for x in json.loads(args.vacuum_candidate.read_text())]
-                                     if args.vacuum_candidate else scan())
+    if args.vacuum_response or args.vacuum_candidate or args.on_shell:
+        from вакуумный_отклик import families, phase_reference, polynomial, diagnose
+        batch=([(str(x["name"]),polynomial(x)) for x in json.loads(args.vacuum_candidate.read_text())]
+               if args.vacuum_candidate else families())
+        results=[]
+        for name,p in batch:
+            result=dict(name=name,**diagnose(p))
+            if args.on_shell:
+                from стационарный_отклик import verify
+                result["on_shell"]=verify(p)
+            results.append(result)
+        report["vacuum_response"]=results
         report["phase_reference"] = phase_reference()
     if args.evolve:
         from сильное_поле import evolving_reference_batch
