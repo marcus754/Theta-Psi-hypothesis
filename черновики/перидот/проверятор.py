@@ -345,6 +345,8 @@ def regressions(jobs, timeout):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--candidate", type=Path, help="JSON-массив кандидатов")
+    ap.add_argument("--joint-tensor-candidate", type=Path, help="I028: JSON-массив [λ,m,ν,n]")
+    ap.add_argument("--joint-tensor", action="store_true", help="I028: согласованная кинетика и кривизна, вторичные связи")
     ap.add_argument("--scan", action="store_true", help="Проверить 12 семейств из свободных функций общего конуса")
     ap.add_argument("--nonlinear", action="store_true", help="Проверить нелинейные связи, конечную массу и лучи в сильном поле")
     ap.add_argument("--collapse", action="store_true", help="Глобальные начальные связи и конечная совместная эволюция I027")
@@ -361,7 +363,7 @@ def main():
         ap.error("jobs/timeout должны быть положительными")
     start = time.monotonic()
     candidates = ([from_json(x) for x in json.loads(args.candidate.read_text())]
-                  if args.candidate else ([] if (args.vacuum_response or args.vacuum_candidate or args.on_shell or args.collapse) and not (args.scan or args.nonlinear) else list(controls())))
+                  if args.candidate else ([] if (args.vacuum_response or args.vacuum_candidate or args.on_shell or args.collapse or args.joint_tensor or args.joint_tensor_candidate) and not (args.scan or args.nonlinear) else list(controls())))
     if args.scan:
         candidates.extend(scan_families())
     rows = []
@@ -391,6 +393,9 @@ def main():
             results.append(result)
         report["vacuum_response"]=results
         report["phase_reference"] = phase_reference()
+    if args.joint_tensor or args.joint_tensor_candidate:
+        from согласованный_тензор import scan
+        report["joint_tensor"]=scan(json.loads(args.joint_tensor_candidate.read_text()) if args.joint_tensor_candidate else None)
     if args.evolve:
         from сильное_поле import evolving_reference_batch
         report["evolving_reference"] = evolving_reference_batch()
