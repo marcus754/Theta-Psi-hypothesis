@@ -76,9 +76,9 @@ def diagnose(p, f=s.Integer(1)):
     return out
 
 
-def scan():
+def families():
     """Разные знаки, степени и смешанные поправки; не подбор доказательства."""
-    return [dict(name=name, **diagnose(p)) for name,p in [
+    return [
         ("EH",s.Integer(0)),
         ("K4",K**4),("A4",A**4),("mixed",K**2*A**2),
         ("positive4",K**4+A**4),("negative4",-K**4-A**4),
@@ -88,7 +88,11 @@ def scan():
         ("opposed6",-K**6+A**6),("different_orders",-K**4+A**6),
         ("weak_saturation",-K**4/(1+K**2)+A**4/(1+A**2)),
         ("exact_luminal_quadratic",-K**2+A**2/3),
-    ]]
+    ]
+
+
+def scan():
+    return [dict(name=name,**diagnose(p)) for name,p in families()]
 
 
 def phase_reference():
@@ -121,7 +125,7 @@ def phase_reference():
         scope="Фаза φ=wT в геодезическом PG, m=-∂T; ненулевой ход не меняет исходный вакуум. Полный символ m не выведен.")
 
 
-def from_terms(candidate):
+def polynomial(candidate):
     """JSON: {"name": "...", "terms":[[степень K, степень A, "дробь"], ...]}."""
     terms=candidate["terms"]
     if not isinstance(terms,list) or len(terms)>100:
@@ -131,4 +135,8 @@ def from_terms(candidate):
         if type(k) is not int or type(a) is not int or not 0<=k+a<=20 or min(k,a)<0 or a%2:
             raise ValueError("Неотрицательные степени, чётная степень A, сумма ≤20")
         p+=s.Rational(c)*K**k*A**a
-    return dict(name=str(candidate["name"]),**diagnose(p))
+    return p
+
+
+def from_terms(candidate):
+    return dict(name=str(candidate["name"]),**diagnose(polynomial(candidate)))
